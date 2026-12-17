@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>112 Acil Komuta Merkezi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Tema ve tipografi degiskenleri */
+        :root {
+            --bg-main: #090d16;
+            --text-main: #f1f5f9;
+            --panel-top: rgba(17, 24, 39, 0.94);
+            --panel-bottom: rgba(11, 16, 28, 0.98);
+            --panel-border: rgba(148, 163, 184, 0.16);
+            --font-scale: 1;
+        }
+        body.theme-high-contrast {
+            --bg-main: #000000;
+            --text-main: #ffffff;
+            --panel-top: rgba(10, 10, 10, 0.98);
+            --panel-bottom: rgba(0, 0, 0, 0.99);
+            --panel-border: rgba(250, 204, 21, 0.55);
+        }
+        body.theme-daylight {
+            --bg-main: #e2e8f0;
+            --text-main: #0f172a;
+            --panel-top: rgba(255, 255, 255, 0.95);
+            --panel-bottom: rgba(241, 245, 249, 0.98);
+            --panel-border: rgba(15, 23, 42, 0.16);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-size: calc(16px * var(--font-scale));
+            overflow-x: hidden;
+        }
+        .panel-glass {
+            background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel-bottom) 100%);
+            border: 1px solid var(--panel-border);
+        }
+        body.theme-daylight .panel-glass h2,
+        body.theme-daylight .panel-glass h3,
+        body.theme-daylight .text-white {
+            color: #0f172a;
+        }
+        body.theme-daylight .text-slate-100,
+        body.theme-daylight .text-slate-200,
+        body.theme-daylight .text-slate-300 {
+            color: #1e293b;
+        }
+        body.theme-daylight .text-slate-400 {
+            color: #475569;
+        }
+        body.theme-daylight .bg-slate-900,
+        body.theme-daylight .bg-slate-900\/80,
+        body.theme-daylight .bg-slate-900\/85,
+        body.theme-daylight .bg-slate-900\/90,
+        body.theme-daylight .bg-slate-950\/80,
+        body.theme-daylight .bg-slate-950\/85 {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-color: rgba(148, 163, 184, 0.45);
+        }
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); opacity: 0.96; }
+            50% { transform: scale(1.02); opacity: 1; }
+        }
+        .ring-pulse {
+            animation: pulseRing 1.5s ease-in-out infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.55);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+    <!-- Mesaj / Bildirim Kutusu -->
+    <div id="toast-box" class="fixed top-4 right-4 z-50 pointer-events-none flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Sade Acilis Ekrani: Tek Buton ile Dogrudan Baslatma -->
+    <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md">
+        <div class="panel-glass w-full max-w-md rounded-3xl p-8 text-center shadow-2xl space-y-6">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-400 font-extrabold text-xl tracking-tight">
+                112
+            </div>
+            <div class="space-y-2">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">112 Acil Komuta Merkezi</h1>
+                <p class="text-sm text-slate-400">Komuta masasına bağlan ve gelen çağrıları yönet.</p>
+            </div>
+            <button type="button" id="play-btn" onclick="startGameNow()" class="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                Oyna
+            </button>
+        </div>
+    </div>
+
+    <!-- Ust Bilgi Cubugu -->
+    <header class="w-full border-b border-slate-800/90 bg-slate-950/85 backdrop-blur sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="px-2.5 py-1 rounded-xl bg-rose-600 text-white font-extrabold text-sm tracking-wide">112</div>
+                <div>
+                    <div class="text-sm sm:text-base font-bold text-white leading-tight">Komuta Merkezi</div>
+                    <div id="shift-clock" class="text-xs text-slate-400">Vardiya 00:00 • Havuz: 223</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-slate-400">Puan:</span>
+                    <span id="stat-score" class="font-bold text-emerald-400 ml-1">0</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-slate-400">İtibar:</span>
+                    <span id="stat-rep" class="font-bold text-sky-400 ml-1">100%</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-slate-400">Tamamlanan:</span>
+                    <span id="stat-resolved" class="font-bold text-amber-300 ml-1">0</span>
+                </div>
+                <button type="button" onclick="openSettingsModal(true)" class="p-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold transition cursor-pointer">
+                    Ayarlar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana Calisma Alani -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Sol Kolon: Cagri Ekrani, Iki Turlu Diyalog ve Zorunlu Bilgiler -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <div class="panel-glass rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+
+                <!-- Cagri Baslik Durumu -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <span id="call-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">HAT HAZIR</span>
+                        <span id="call-code-label" class="text-xs font-mono text-slate-400">---</span>
+                    </div>
+                    <span id="caller-mood-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300">Durum: ---</span>
+                </div>
+
+                <!-- Bekleme Durumu -->
+                <div id="idle-view" class="py-10 text-center space-y-3">
+                    <p id="waiting-status-text" class="text-slate-300 font-medium text-sm sm:text-base">Yeni çağrı bağlanıyor...</p>
+                    <button type="button" onclick="triggerImmediateCall()" class="p-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-slate-700 transition cursor-pointer">
+                        Yeni Çağrı Bağla
+                    </button>
+                </div>
+
+                <!-- Gelen Cagri: Ac / Kapat -->
+                <div id="incoming-view" class="hidden py-6 px-4 rounded-2xl bg-slate-900/80 border border-amber-500/35 text-center space-y-5 ring-pulse">
+                    <div class="space-y-1">
+                        <div class="text-xs uppercase tracking-widest text-amber-400 font-bold">Gelen 112 Çağrısı</div>
+                        <h2 id="incoming-caller-name" class="text-xl sm:text-2xl font-extrabold text-white">Arayan</h2>
+                        <p id="incoming-region-text" class="text-xs sm:text-sm text-slate-400">Hat Bölgesi</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" onclick="acceptCall()" class="p-3 px-8 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                            Aç
+                        </button>
+                        <button type="button" onclick="declineIncomingCall()" class="p-3 px-8 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-rose-600/20 transition cursor-pointer">
+                            Kapat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aktif Cagri Ekrani -->
+                <div id="active-view" class="hidden space-y-4">
+
+                    <!-- Arayan Bilgisi + Uyar / Yasal Kapat -->
+                    <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs text-slate-400">Arayan Kişi</div>
+                            <div id="active-caller-name" class="font-bold text-white text-sm sm:text-base">---</div>
+                            <div id="active-caller-region" class="text-xs text-sky-300">---</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="issueWarning()" class="p-2.5 px-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 font-bold text-xs transition cursor-pointer">
+                                Uyar
+                            </button>
+                            <button type="button" onclick="closeLegally()" class="p-2.5 px-3.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/50 text-rose-200 font-bold text-xs transition cursor-pointer">
+                                Yasal Kapat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Konusma Gecmisi -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Görüşme Kaydı</span>
+                            <span id="round-label" class="text-xs font-semibold text-sky-300">1/2. Tur</span>
+                        </div>
+                        <div id="transcript-box" class="space-y-2 max-h-56 overflow-y-auto p-3 rounded-2xl bg-slate-950/80 border border-slate-800/90 text-xs sm:text-sm"></div>
+                    </div>
+
+                    <!-- Etiketsiz 3'lu Diyalog Secenekleri (2 Tur) -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Yanıt Seçenekleri</span>
+                            <span class="text-xs text-slate-400">Konuşmayı sürdür</span>
+                        </div>
+                        <div id="dialogue-options-box" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Zorunlu Bilgi Adimlari -->
+                    <div class="space-y-2 pt-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Zorunlu Bilgiler</span>
+                            <span id="mandatory-count-badge" class="text-xs font-bold text-emerald-400">0/3</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button type="button" id="info-btn-location" onclick="requestInfo('location')" class="p-3 rounded-2xl border text-left transition cursor-pointer">
+                                <div class="text-xs font-bold">Konum</div>
+                                <div id="info-val-location" class="text-xs text-slate-400 mt-0.5 truncate">Sorulmadı</div>
+                            </button>
+                            <button type="button" id="info-btn-situation" onclick="requestInfo('situation')" class="p-3 rounded-2xl border text-left transition cursor-pointer">
+                                <div class="text-xs font-bold">Durum</div>
+                                <div id="info-val-situation" class="text-xs text-slate-400 mt-0.5 truncate">Sorulmadı</div>
+                            </button>
+                            <button type="button" id="info-btn-need" onclick="requestInfo('need')" class="p-3 rounded-2xl border text-left transition cursor-pointer">
+                                <div class="text-xs font-bold">Yardım İhtiyacı</div>
+                                <div id="info-val-need" class="text-xs text-slate-400 mt-0.5 truncate">Sorulmadı</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ekip Sevk Butonlari -->
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Ekip Sevk</span>
+                            <span class="text-xs text-slate-400">Konum, durum ve yardım bilgisi gerekir</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="sendUnit('ambulance')" class="p-3 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+                                Ambulans
+                            </button>
+                            <button type="button" onclick="sendUnit('fire')" class="p-3 rounded-2xl bg-orange-600/20 hover:bg-orange-600/35 border border-orange-500/40 text-orange-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+                                İtfaiye
+                            </button>
+                            <button type="button" onclick="sendUnit('police')" class="p-3 rounded-2xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+                                Polis / Zabıt
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hastane Kapasitesi Doldugunda Olay Yeri Mudahaleleri -->
+                    <div id="scene-intervention-box" class="hidden p-4 rounded-2xl bg-amber-950/45 border border-amber-400/50 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Hastane Kapasitesi Dolu</span>
+                            <span class="text-xs font-semibold text-amber-200">Olay Yeri Müdahalesi</span>
+                        </div>
+                        <p class="text-xs text-amber-100/90">Tüm hastanelerin kapasitesi dolu. Hastane sevki yerine sahada uygulanacak müdahale seçeneğini belirle:</p>
+                        <div id="scene-intervention-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                        <button type="button" onclick="applySceneIntervention()" class="w-full p-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                            Olay Yeri Müdahalesini Onayla
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Sag Kolon: Hastane Kapasiteleri, Saha Ekipleri ve Kayitlar -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- Hastane Kapasiteleri -->
+            <div class="panel-glass rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Hastane Kapasitesi</h2>
+                    <span id="hospital-status-badge" class="text-xs font-semibold text-emerald-400">Yatak Var</span>
+                </div>
+                <div id="hospital-cards" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Saha Ekipleri -->
+            <div class="panel-glass rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Sahadaki Ekipler</h2>
+                    <span id="team-count-badge" class="text-xs text-slate-400">0 Ekip</span>
+                </div>
+                <div id="teams-box" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+                    <div class="text-slate-500 py-2">Henüz sahada ekip yok.</div>
+                </div>
+            </div>
+
+            <!-- Islem Kayitlari -->
+            <div class="panel-glass rounded-3xl p-4 sm:p-5 shadow-xl space-y-3 flex-1">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Komuta Kayıtları</h2>
+                    <button type="button" onclick="clearCommandLogs()" class="text-xs text-slate-400 hover:text-slate-200 p-1 cursor-pointer">Temizle</button>
+                </div>
+                <div id="logs-box" class="space-y-1.5 max-h-44 overflow-y-auto text-xs text-slate-300"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Genisletilmis Ayarlar Penceresi -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="panel-glass w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-white">Ayarlar</h3>
+                <button type="button" onclick="openSettingsModal(false)" class="p-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Kapat</button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <!-- 1. Ses Efekti -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-slate-100">Ses Efekti</div>
+                        <div class="text-xs text-slate-400">Tuş, bildirim ve çağrı sesleri</div>
+                    </div>
+                    <button type="button" id="opt-sound-btn" onclick="cycleSoundSetting()" class="p-2 px-4 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">Açık</button>
+                </div>
+
+                <!-- 2. Zil Sesi -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-slate-100">Zil Sesi</div>
+                        <div class="text-xs text-slate-400">Gelen çağrı tonu seçimi</div>
+                    </div>
+                    <button type="button" id="opt-ringtone-btn" onclick="cycleRingtoneSetting()" class="p-2 px-4 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 font-bold text-xs cursor-pointer">Klasik</button>
+                </div>
+
+                <!-- 3. Diyalog Hizi -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-slate-100">Diyalog Hızı</div>
+                        <div class="text-xs text-slate-400">Vardiya ve çağrı akış hızı</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" id="opt-speed-1" onclick="setDialogueSpeed(1)" class="p-2 px-3 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">1x</button>
+                        <button type="button" id="opt-speed-15" onclick="setDialogueSpeed(1.5)" class="p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">1.5x</button>
+                        <button type="button" id="opt-speed-2" onclick="setDialogueSpeed(2)" class="p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">2x</button>
+                    </div>
+                </div>
+
+                <!-- 4. Yazi Boyutu -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-slate-100">Yazı Boyutu</div>
+                        <div class="text-xs text-slate-400">Ekran metin ölçeği</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" id="opt-font-sm" onclick="setFontScale('sm')" class="p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Küçük</button>
+                        <button type="button" id="opt-font-md" onclick="setFontScale('md')" class="p-2 px-3 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Normal</button>
+                        <button type="button" id="opt-font-lg" onclick="setFontScale('lg')" class="p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Büyük</button>
+                    </div>
+                </div>
+
+                <!-- 5. Tema / Kontrast -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-slate-100">Tema / Kontrast</div>
+                        <div class="text-xs text-slate-400">Görünüm ve kontrast modu</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" id="opt-theme-dark" onclick="setThemeMode('dark')" class="p-2 px-3 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Koyu</button>
+                        <button type="button" id="opt-theme-contrast" onclick="setThemeMode('high-contrast')" class="p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Yüksek Kontrast</button>
+                        <button type="button" id="opt-theme-light" onclick="setThemeMode('daylight')" class="p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Açık</button>
+                    </div>
+                </div>
+
+                <!-- 6. Gerginlik Sikligi -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-semibold text-slate-100">Gerginlik Sıklığı</div>
+                        <div class="text-xs text-slate-400">Arayan gerginlik ihtimali (dengeli)</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" id="opt-tension-low" onclick="setTensionLevel('low')" class="p-2 px-3 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer">Düşük</button>
+                        <button type="button" id="opt-tension-balanced" onclick="setTensionLevel('balanced')" class="p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Dengeli</button>
+                    </div>
+                </div>
+
+                <!-- 7. Sifirlama -->
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                    <button type="button" onclick="resetShiftState()" class="w-full p-3 px-4 rounded-2xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+                        Vardiyayı Sıfırla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // SES MOTORU (HARICI DOSYA YOK)
+        // =====================================================================
+        const AudioEngine = (() => {
+            let ctx = null;
+
+            function ensureContext() {
+                if (!settings.soundEnabled) return null;
+                try {
+                    if (!ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) ctx = new AudioCtx();
+                    }
+                    if (ctx && ctx.state === 'suspended') {
+                        ctx.resume();
+                    }
+                    return ctx;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function playTone(freq, dur, wave = 'sine', vol = 0.05, delay = 0) {
+                const ac = ensureContext();
+                if (!ac) return;
+                try {
+                    const startAt = ac.currentTime + delay;
+                    const osc = ac.createOscillator();
+                    const gain = ac.createGain();
+                    osc.type = wave;
+                    osc.frequency.setValueAtTime(freq, startAt);
+                    gain.gain.setValueAtTime(vol, startAt);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
+                    osc.connect(gain);
+                    gain.connect(ac.destination);
+                    osc.start(startAt);
+                    osc.stop(startAt + dur);
+                } catch (_) {}
+            }
+
+            return {
+                tap() {
+                    playTone(540, 0.055, 'sine', 0.04, 0);
+                },
+                dispatch() {
+                    playTone(620, 0.08, 'triangle', 0.05, 0);
+                    playTone(830, 0.11, 'triangle', 0.05, 0.09);
+                },
+                alert() {
+                    playTone(430, 0.11, 'sawtooth', 0.04, 0);
+                    playTone(370, 0.13, 'sawtooth', 0.04, 0.12);
+                },
+                hangup() {
+                    playTone(350, 0.12, 'triangle', 0.045, 0);
+                    playTone(250, 0.16, 'triangle', 0.045, 0.13);
+                },
+                ringtone() {
+                    if (settings.ringtone === 'yumusak') {
+                        playTone(523, 0.14, 'sine', 0.045, 0);
+                        playTone(659, 0.16, 'sine', 0.045, 0.16);
+                    } else if (settings.ringtone === 'dijital') {
+                        playTone(920, 0.08, 'square', 0.03, 0);
+                        playTone(920, 0.08, 'square', 0.03, 0.12);
+                        playTone(1180, 0.11, 'square', 0.03, 0.24);
+                    } else {
+                        playTone(680, 0.13, 'triangle', 0.05, 0);
+                        playTone(880, 0.15, 'triangle', 0.05, 0.15);
+                    }
+                }
+            };
+        })();
+
+        // =====================================================================
+        // 223 FARKLI GUNLUK VE HAREKETLİ VAKA HAVUZU
+        // =====================================================================
+        const BASE_DAILY_CASES = [
+            { unit: 'ambulance', spoken: 'Parkta yürürken ayağım burkuldu, şu an bankta oturarak dinleniyorum ve hafif ağrı hissediyorum.' },
+            { unit: 'ambulance', spoken: 'Sıcak havada dışarıda yürürken başım döndü, hemen gölge bir yere geçip su içtim.' },
+            { unit: 'ambulance', spoken: 'Evde mutfakta küçük bir eşya devrilirken elimi hafif kestim, temiz bezle tutuyorum.' },
+            { unit: 'ambulance', spoken: 'Market sırasında birden bunalma ve halsizlik hissettim, görevliler sandalye getirdi.' },
+            { unit: 'ambulance', spoken: 'Spor salonunda ısınma hareketleri sırasında baldırımda hafif kas krampı girdi.' },
+            { unit: 'ambulance', spoken: 'Okul bahçesinde yürürken ayağım takıldı, dizimde hafif sıyrık oluştu ama bilincim açık.' },
+            { unit: 'ambulance', spoken: 'Mevsimsel alerji nedeniyle gözlerim sulandı ve hapşırma başladı, açık havaya çıktım.' },
+            { unit: 'ambulance', spoken: 'Merdiven inerken bir basamak kaçırdım, kalçamda hafif ağrı var, kalkmadan bekliyorum.' },
+            { unit: 'ambulance', spoken: 'Uzun süre ayakta kaldıktan sonra bacaklarımda uyuşma ve yorgunluk başladı.' },
+            { unit: 'ambulance', spoken: 'Sabah kahvaltısı öncesi hafif mide bulantısı ve sersemlik hissettim, oturuyorum.' },
+            { unit: 'fire', spoken: 'Apartman asansöründe kısa süreli elektrik dalgalanması yüzünden kabin durdu, içerideyim.' },
+            { unit: 'fire', spoken: 'Balkondaki saksı rüzgardan kayıp kenarda asılı kaldı, aşağı düşmeden alınması lazım.' },
+            { unit: 'fire', spoken: 'Mutfakta yemek yaparken davlumbazda hafif yağ buharı ve koku oluştu, ocağı kapattım.' },
+            { unit: 'fire', spoken: 'Bahçede sulama hortumu bağlantı yerinden çıktı, çevreye su sıçrıyor.' },
+            { unit: 'fire', spoken: 'Komşunun kapısı kilitli kalmış ve içeride çaydanlığın açık olduğu söyleniyor.' },
+            { unit: 'fire', spoken: 'Açık pencerenin pervazına konan kuş içeri giremiyor, zarar görmeden yönlendirilmeli.' },
+            { unit: 'fire', spoken: 'Bodrum katın giriş basamağında yağmur sonrası hafif su birikintisi oluştu.' },
+            { unit: 'fire', spoken: 'Binanın yağmur oluğu yaprakla tıkandı ve giriş kapısının önüne su akıyor.' },
+            { unit: 'fire', spoken: 'Garaj kapısı mekanizması takılı kaldı, araç içeride beklemek zorunda.' },
+            { unit: 'fire', spoken: 'Kafe önünde rüzgarla devrilen şemsiye yaya yolunu daraltıyor, kaldırılması gerekiyor.' },
+            { unit: 'police', spoken: 'Cadde ortasında aracım arıza yaptı, dörtlüleri yaktım ama trafik yavaşlamaya başladı.' },
+            { unit: 'police', spoken: 'Sokak kenarında sahipsiz bir sırt çantası duruyor, çevredeki kişiler uzak duruyor.' },
+            { unit: 'police', spoken: 'Site otoparkında hatalı park eden araç yüzünden çıkış yolumuz kapandı.' },
+            { unit: 'police', spoken: 'Yaya geçidinde yoğun kalabalık oluştu, geçişlerin düzenli ilerlemesi gerekiyor.' },
+            { unit: 'police', spoken: 'Parkta gezdirirken küçük köpeğimin tasması çıktı, civar sokaklarda arıyoruz.' },
+            { unit: 'police', spoken: 'Pazar yerinde tezgah arası geçişte sesler yükseldi, sakinleştirici destek lazım.' },
+            { unit: 'police', spoken: 'Sahil yürüyüş yolunda bisiklet ve yaya yoğunluğu karıştı, yönlendirme gerekiyor.' },
+            { unit: 'police', spoken: 'Apartman önünde yüksek sesli müzik açıldı, komşularla görüşülmesi isteniyor.' },
+            { unit: 'police', spoken: 'Durak önünde kalabalık yüzünden otobüs yanaşmakta zorlanıyor.' },
+            { unit: 'police', spoken: 'Mahalle arasında yol çalışması dubaları rüzgarla devrildi, düzenleme gerekiyor.' }
+        ];
+
+        const TIME_CONTEXTS = [
+            'Sabah saatlerinde',
+            'Öğle yoğunluğunda',
+            'İkindi hareketliliğinde',
+            'Akşamüstü trafiğinde',
+            'Hafta sonu kalabalığında',
+            'Hafif esintili havada',
+            'Yağış sonrası zeminde',
+            'Cadde üzerindeki yoğunlukta'
+        ];
+
+        const SCENARIO_POOL_223 = (() => {
+            const arr = [];
+            for (let i = 0; i < 223; i++) {
+                const base = BASE_DAILY_CASES[i % BASE_DAILY_CASES.length];
+                const prefix = TIME_CONTEXTS[Math.floor(i / BASE_DAILY_CASES.length) % TIME_CONTEXTS.length];
+                arr.push({
+                    id: i + 1,
+                    code: `112-${String(i + 1).padStart(3, '0')}`,
+                    unit: base.unit,
+                    spokenDetail: i < BASE_DAILY_CASES.length
+                        ? base.spoken
+                        : `${prefix} ${base.spoken.charAt(0).toLowerCase() + base.spoken.slice(1)}`,
+                    tensionSeed: i % 13 === 0,
+                    argumentSeed: i % 23 === 0
+                });
+            }
+            return arr;
+        })();
+
+        // =====================================================================
+        // ADRESLER, KISILER, IKI TURLU DIYALOGLAR VE OLAY YERI MUDAHALESI
+        // =====================================================================
+        const REGIONS = ['Merkez Hat', 'Çaydaçıra Hat', 'Sürsürü Hat', 'Rızaiye Hat', 'Hilalkent Hat', 'Ataşehir Hat'];
+        const STREET_ADDRESSES = [
+            'Gazi Caddesi No: 24',
+            'Vali Fahribey Caddesi No: 58',
+            'Hürriyet Caddesi No: 12',
+            'İstasyon Caddesi No: 76',
+            'Çınar Sokak No: 8, Kültür Park Yanı',
+            'Lale Sokak No: 19, Cumhuriyet Mahallesi'
+        ];
+        const CALLERS = ['Kerem Yılmaz', 'Elif Kaya', 'Mert Demir', 'Zeynep Arslan', 'Burak Çelik', 'Selin Aydın', 'Emre Koç', 'Deniz Şahin'];
+
+        const UNIT_NAMES = {
+            ambulance: 'Ambulans',
+            fire: 'İtfaiye',
+            police: 'Polis / Zabıt'
+        };
+
+        const DIALOGUE_TURNS = [
+            [
+                {
+                    style: 'calm',
+                    text: '"Sizi dikkatle dinliyorum; bulunduğunuz noktada şu an neler oluyor ve çevrenizde kimler var?"',
+                    answer: '"Şu an olayın hemen yanındayım, etrafta birkaç kişi daha duruyor. İlk anda biraz telaşlandım ama şimdi durumu daha net anlatabiliyorum, ne yapmamız iyi olur?"'
+                },
+                {
+                    style: 'calm',
+                    text: '"Kayıt açtım ve süreci takip ediyorum; durum ne zaman başladı ve şu an nasıl ilerliyor?"',
+                    answer: '"Birkaç dakika önce başladı, vakit kaybetmeden 112\'yi aradım. Şu an herkes sakin kalmaya çalışıyor ve ekipten gelecek yönlendirmeyi bekliyoruz."'
+                },
+                {
+                    style: 'sharp',
+                    text: '"Bu kadar basit bir konu için neden bu kadar uzatıyorsunuz, çabuk söyleyin de zamanımı almayın."',
+                    answer: '"Nasıl yani? Yardım istemek için aradım, niye böyle ters konuşuyorsunuz anlamadım."'
+                }
+            ],
+            [
+                {
+                    style: 'calm',
+                    text: '"Anlattıklarınızı not aldım, gayet net ilerliyorsunuz. Ekip gelirken çevrede dikkat edilmesi gereken başka bir ayrıntı var mı?"',
+                    answer: '"Şu an için ek bir aksilik görünmüyor, yalnızca bulunduğum noktada biraz hareketlilik var. Ekip ulaşınca yanlarına geçip bilgi vereceğim."'
+                },
+                {
+                    style: 'calm',
+                    text: '"Çok iyi, tüm detayları netleştirdik. Ekip gelene kadar güvenli mesafeyi koruyarak hazır beklemeniz yeterli."',
+                    answer: '"Tamam, söylediğiniz gibi dikkatli bir şekilde bekliyoruz. Ekip gelince doğrudan tarif ettiğim yerde olacağım."'
+                },
+                {
+                    style: 'sharp',
+                    text: '"Her şeyi tekrar tekrar sormayın, kendi başınıza halledemiyor musunuz?"',
+                    answer: '"Halledebilsem zaten aramazdım! Üslubunuz hiç hoş değil, resmen [sansürlü ifade] gibi davranıyorsunuz!"'
+                }
+            ]
+        ];
+
+        const SCENE_INTERVENTION_LIST = [
+            { id: 'first_aid', title: 'Yerinde İlk Müdahale', summary: 'Saha ekibi olay yerinde ilk kontrol ve temel müdahaleyi uygular.' },
+            { id: 'field_watch', title: 'Sahada Gözlem ve Yönlendirme', summary: 'Ekip alanda kalıp durumu takip eder ve güvenli yönlendirme yapar.' },
+            { id: 'mobile_unit', title: 'Gezici Ekip Desteği', summary: 'Mobil destek ekibiyle yerinde gerekli işlemler tamamlanır.' }
+        ];
+
+        function buildDefaultHospitals() {
+            return [
+                { id: 'h1', name: 'Merkez Devlet Hastanesi', beds: 2, maxBeds: 2 },
+                { id: 'h2', name: 'Bölge Eğitim Hastanesi', beds: 1, maxBeds: 2 },
+                { id: 'h3', name: 'Şehir Acil Dal Merkezi', beds: 1, maxBeds: 1 }
+            ];
+        }
+
+        // =====================================================================
+        // AYARLAR VE OYUN DURUMU
+        // =====================================================================
+        const settings = {
+            soundEnabled: true,
+            ringtone: 'klasik',
+            speed: 1,
+            fontScale: 'md',
+            theme: 'dark',
+            tension: 'low'
+        };
+
+        let gameState = {
+            running: false,
+            score: 0,
+            reputation: 100,
+            resolved: 0,
+            elapsedSec: 0,
+            cooldownSec: 0,
+            mode: 'idle',
+            seenScenarioIds: [],
+            call: null,
+            turnIndex: 0,
+            chosenInterventionId: SCENE_INTERVENTION_LIST[0].id,
+            hospitals: buildDefaultHospitals(),
+            teams: [],
+            logs: []
+        };
+
+        // =====================================================================
+        // YARDIMCI FONKSIYONLAR
+        // =====================================================================
+        function pushToast(msg) {
+            const container = document.getElementById('toast-box');
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = 'p-3.5 px-4 rounded-2xl bg-slate-900/95 border border-sky-400/40 text-slate-100 text-xs sm:text-sm font-medium shadow-xl';
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 2500);
+        }
+
+        function formatSec(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function recordLog(text) {
+            gameState.logs.unshift({ time: formatSec(gameState.elapsedSec), text });
+            if (gameState.logs.length > 40) {
+                gameState.logs.pop();
+            }
+        }
+
+        function normalizeStats() {
+            gameState.score = Math.max(0, gameState.score);
+            gameState.reputation = Math.max(0, Math.min(100, gameState.reputation));
+        }
+
+        function hasFreeBed() {
+            return gameState.hospitals.some(h => h.beds > 0);
+        }
+
+        function takeBed() {
+            const h = gameState.hospitals.find(item => item.beds > 0);
+            if (!h) return null;
+            h.beds -= 1;
+            return h;
+        }
+
+        function drawNextScenario() {
+            if (gameState.seenScenarioIds.length >= SCENARIO_POOL_223.length) {
+                gameState.seenScenarioIds = [];
+            }
+            const pool = SCENARIO_POOL_223.filter(item => !gameState.seenScenarioIds.includes(item.id));
+            const picked = pool[Math.floor(Math.random() * pool.length)] || SCENARIO_POOL_223[0];
+            gameState.seenScenarioIds.push(picked.id);
+            return picked;
+        }
+
+        function addMessage(speaker, text) {
+            if (!gameState.call) return;
+            gameState.call.messages.push({ speaker, text });
+            if (gameState.call.messages.length > 18) {
+                gameState.call.messages.shift();
+            }
+        }
+
+        // =====================================================================
+        // OYUN BASLATMA VE CAGRI YONETIMI
+        // =====================================================================
+        function startGameNow() {
+            AudioEngine.tap();
+            gameState.running = true;
+            const startOverlay = document.getElementById('start-screen');
+            if (startOverlay) {
+                startOverlay.classList.add('hidden');
+            }
+            createCall(true);
+        }
+
+        function triggerImmediateCall() {
+            AudioEngine.tap();
+            if (gameState.mode === 'idle') {
+                createCall(true);
+            }
+        }
+
+        function createCall(openDirectly = false) {
+            const sc = drawNextScenario();
+            const caller = CALLERS[Math.floor(Math.random() * CALLERS.length)];
+            const region = REGIONS[Math.floor(Math.random() * REGIONS.length)];
+            const address = STREET_ADDRESSES[Math.floor(Math.random() * STREET_ADDRESSES.length)];
+
+            const tensionChance = settings.tension === 'balanced' ? 0.14 : 0.06;
+            const startsTense = Boolean(sc.tensionSeed) || (Math.random() < tensionChance);
+
+            const greeting = startsTense
+                ? `"Merhaba, ben ${caller}. ${region} bölgesinde, ${address} civarındayım. Ortam biraz hareketli, size durumu net anlatacağım."`
+                : `"Merhaba, ben ${caller}. ${region} bölgesinde, ${address} yakınındayım. Yaşadığımız durumu ayrıntılı anlatmak için bağlandım."`;
+
+            gameState.call = {
+                ...sc,
+                caller,
+                region,
+                address,
+                mood: startsTense ? 'Gergin' : 'Sakin',
+                warnings: 0,
+                tense: startsTense,
+                hasRareArgument: Boolean(sc.argumentSeed),
+                messages: [{ speaker: caller, text: greeting }],
+                collected: {
+                    location: false,
+                    situation: false,
+                    need: false
+                }
+            };
+
+            gameState.turnIndex = 0;
+            gameState.chosenInterventionId = SCENE_INTERVENTION_LIST[0].id;
+            gameState.mode = openDirectly ? 'active' : 'incoming';
+
+            AudioEngine.ringtone();
+            recordLog(`${sc.code}: ${region} üzerinden çağrı geldi.`);
+            renderUI();
+        }
+
+        function acceptCall() {
+            if (gameState.mode !== 'incoming' || !gameState.call) return;
+            AudioEngine.tap();
+            gameState.mode = 'active';
+            recordLog(`${gameState.call.code}: Çağrı açıldı.`);
+            renderUI();
+        }
+
+        function declineIncomingCall() {
+            if (gameState.mode !== 'incoming' || !gameState.call) return;
+            AudioEngine.hangup();
+            const code = gameState.call.code;
+            gameState.reputation -= 3;
+            normalizeStats();
+            gameState.call = null;
+            gameState.mode = 'idle';
+            gameState.cooldownSec = 2;
+            recordLog(`${code}: Gelen çağrı açılmadan kapatıldı (-3 İtibar).`);
+            pushToast('Çağrı kapatıldı.');
+            renderUI();
+        }
+
+        // =====================================================================
+        // IKI TURLU DIYALOG, UYAR VE YASAL KAPAT
+        // =====================================================================
+        function getActiveTurnChoices() {
+            const idx = Math.min(gameState.turnIndex, DIALOGUE_TURNS.length - 1);
+            return DIALOGUE_TURNS[idx];
+        }
+
+        function chooseDialogue(index) {
+            if (gameState.mode !== 'active' || !gameState.call) return;
+            if (gameState.turnIndex >= DIALOGUE_TURNS.length) {
+                pushToast('İki turlu konuşma tamamlandı.');
+                return;
+            }
+
+            const call = gameState.call;
+            const choices = getActiveTurnChoices();
+            const selected = choices[index];
+            if (!selected) return;
+
+            addMessage('Operatör', selected.text);
+            gameState.turnIndex += 1;
+
+            if (selected.style === 'calm') {
+                AudioEngine.dispatch();
+                gameState.score += 10;
+                gameState.reputation += 2;
+
+                const argProb = settings.tension === 'balanced' ? 0.12 : 0.05;
+                if (call.hasRareArgument && gameState.turnIndex === DIALOGUE_TURNS.length && Math.random() < argProb) {
+                    call.mood = 'Tartışma';
+                    call.tense = true;
+                    addMessage(call.caller, '"Beklerken sinirlerim çok gerildi, bu işin uzamasından bunaldım; [sansürlü ifade] gibi davranılmasını istemiyorum!"');
+                    recordLog(`${call.code}: Arayan tartışmaya girdi.`);
+                    pushToast('Tartışma yaşandı. Uyar veya Yasal Kapat kullanabilirsin.');
+                } else {
+                    if (!call.tense) {
+                        call.mood = 'Sakin';
+                    }
+                    addMessage(call.caller, selected.answer);
+                    recordLog(`${call.code}: ${gameState.turnIndex}. konuşma turu tamamlandı (+10 Puan).`);
+                }
+            } else {
+                AudioEngine.alert();
+                gameState.score -= 8;
+                gameState.reputation -= 7;
+                call.mood = 'Tartışma';
+                call.tense = true;
+                addMessage(call.caller, selected.answer);
+                recordLog(`${call.code}: Gergin yanıt sonrası tartışma çıktı (-7 İtibar).`);
+                pushToast('Gerginlik oluştu. Uyar veya Yasal Kapat butonlarını kullanabilirsin.');
+            }
+
+            normalizeStats();
+            renderUI();
+        }
+
+        function issueWarning() {
+            if (gameState.mode !== 'active' || !gameState.call) return;
+            const call = gameState.call;
+            AudioEngine.alert();
+            call.warnings += 1;
+            gameState.score += 5;
+
+            addMessage('Operatör', '"Hat 112 Acil Komuta Merkezi\'ne aittir. Size sağlıklı yardım verebilmem için sakin ve saygılı konuşmanızı rica ediyorum."');
+
+            const reply = call.warnings >= 2
+                ? '"Haklısınız, sesimi yükselttiğim için özür dilerim; daha sakin anlatacağım."'
+                : '"Anladım, kusura bakmayın; biraz gerilmiştim ama dikkat edeceğim."';
+            addMessage(call.caller, reply);
+
+            if (call.warnings >= 2 || !call.hasRareArgument) {
+                call.mood = 'Sakin';
+                call.tense = false;
+            }
+
+            recordLog(`${call.code}: Arayan kişiye uyarı yapıldı (+5 Puan).`);
+            pushToast('Arayan uyarıldı.');
+            normalizeStats();
+            renderUI();
+        }
+
+        function closeLegally() {
+            if (gameState.mode !== 'active' || !gameState.call) return;
+            const call = gameState.call;
+            AudioEngine.hangup();
+
+            if (call.tense || call.mood === 'Tartışma' || call.mood === 'Gergin') {
+                gameState.score += 12;
+                gameState.reputation += 3;
+                recordLog(`${call.code}: Gergin/tartışmalı çağrı yasal protokolle kapatıldı (+12 Puan).`);
+                pushToast('Çağrı yasal protokolle kapatıldı.');
+            } else {
+                gameState.reputation -= 5;
+                recordLog(`${call.code}: Sakin çağrı yasal gerekçe olmadan kapatıldı (-5 İtibar).`);
+                pushToast('Çağrı kapatıldı (-5 İtibar).');
+            }
+
+            normalizeStats();
+            gameState.call = null;
+            gameState.mode = 'idle';
+            gameState.cooldownSec = 2;
+            renderUI();
+        }
+
+        // =====================================================================
+        // ZORUNLU BILGI ADIMLARI: KONUM, DURUM, YARDIM IHTIYACI
+        // =====================================================================
+        function requestInfo(key) {
+            if (gameState.mode !== 'active' || !gameState.call) return;
+            const call = gameState.call;
+            if (call.collected[key]) return;
+
+            AudioEngine.tap();
+            call.collected[key] = true;
+            gameState.score += 5;
+
+            if (key === 'location') {
+                addMessage('Operatör', '"Açık adresinizi ve net konumunuzu paylaşabilir misiniz?"');
+                addMessage(call.caller, `"Net adresim ${call.region} bölgesinde, ${call.address}. Ana cadde üzerinden kolayca ulaşılıyor."`);
+                recordLog(`${call.code}: Net adres alındı (${call.address}).`);
+            } else if (key === 'situation') {
+                addMessage('Operatör', '"Şu anki durumu ve gelişmeleri anlatır mısınız?"');
+                addMessage(call.caller, `"Şu anki durum şöyle: ${call.spokenDetail}"`);
+                recordLog(`${call.code}: Durum bilgisi alındı.`);
+            } else if (key === 'need') {
+                addMessage('Operatör', '"Hangi yardım ekibine ihtiyacınız var?"');
+                addMessage(call.caller, `"Bize ${UNIT_NAMES[call.unit]} yönlendirilmesi uygun olur; ekip gelince tarif ettiğim yerde bekliyor olacağız."`);
+                recordLog(`${call.code}: Yardım ihtiyacı alındı (${UNIT_NAMES[call.unit]}).`);
+            }
+
+            normalizeStats();
+            renderUI();
+        }
+
+        function getCollectedTotal(call) {
+            if (!call || !call.collected) return 0;
+            return ['location', 'situation', 'need'].filter(k => call.collected[k]).length;
+        }
+
+        // =====================================================================
+        // EKIP SEVKI VE HASTANE KAPASITESI / OLAY YERI MUDAHALESI
+        // =====================================================================
+        function sendUnit(unitKey) {
+            if (gameState.mode !== 'active' || !gameState.call) return;
+            const call = gameState.call;
+
+            if (getCollectedTotal(call) < 3) {
+                AudioEngine.alert();
+                pushToast('Önce konum, durum ve yardım bilgilerini tamamla.');
+                return;
+            }
+
+            if (gameState.turnIndex < 1) {
+                AudioEngine.alert();
+                pushToast('Önce en az bir konuşma yanıtı seç.');
+                return;
+            }
+
+            if (!hasFreeBed()) {
+                AudioEngine.alert();
+                document.getElementById('scene-intervention-box').classList.remove('hidden');
+                pushToast('Hastane kapasitesi dolu! Olay Yeri Müdahalesi seç.');
+                renderUI();
+                return;
+            }
+
+            const assignedHospital = takeBed();
+            const exactMatch = call.unit === unitKey;
+
+            if (exactMatch) {
+                gameState.score += 20;
+                gameState.reputation += 4;
+                recordLog(`${call.code}: ${UNIT_NAMES[unitKey]} sevk edildi, ${assignedHospital.name} yatak ayrıldı (+20 Puan).`);
+            } else {
+                gameState.score -= 5;
+                gameState.reputation -= 5;
+                recordLog(`${call.code}: Farklı ekip (${UNIT_NAMES[unitKey]}) sevk edildi (-5 Puan).`);
+            }
+
+            gameState.teams.push({
+                id: Date.now() + Math.random(),
+                code: call.code,
+                unit: UNIT_NAMES[unitKey],
+                address: `${call.region} • ${call.address}`,
+                destination: assignedHospital.name,
+                secondsLeft: 18
+            });
+
+            gameState.resolved += 1;
+            normalizeStats();
+            AudioEngine.dispatch();
+            pushToast(`${UNIT_NAMES[unitKey]} sevk edildi.`);
+
+            gameState.call = null;
+            gameState.mode = 'idle';
+            gameState.cooldownSec = 2;
+            renderUI();
+        }
+
+        function pickIntervention(id) {
+            AudioEngine.tap();
+            gameState.chosenInterventionId = id;
+            renderUI();
+        }
+
+        function applySceneIntervention() {
+            if (gameState.mode !== 'active' || !gameState.call) return;
+            const call = gameState.call;
+            const chosen = SCENE_INTERVENTION_LIST.find(item => item.id === gameState.chosenInterventionId) || SCENE_INTERVENTION_LIST[0];
+
+            AudioEngine.dispatch();
+            gameState.score += 18;
+            gameState.reputation += 3;
+            gameState.resolved += 1;
+
+            gameState.teams.push({
+                id: Date.now() + Math.random(),
+                code: call.code,
+                unit: UNIT_NAMES[call.unit],
+                address: `${call.region} • ${call.address}`,
+                destination: `Olay Yeri: ${chosen.title}`,
+                secondsLeft: 16
+            });
+
+            recordLog(`${call.code}: Kapasite dolu olduğundan "${chosen.title}" uygulandı (+18 Puan).`);
+            pushToast('Olay yeri müdahalesi tamamlandı.');
+
+            normalizeStats();
+            gameState.call = null;
+            gameState.mode = 'idle';
+            gameState.cooldownSec = 2;
+            renderUI();
+        }
+
+        // =====================================================================
+        // ZAMAN DONGUSU
+        // =====================================================================
+        let tickAccumulator = 0;
+        setInterval(() => {
+            if (!gameState.running) return;
+            tickAccumulator += settings.speed;
+
+            while (tickAccumulator >= 1) {
+                tickAccumulator -= 1;
+                gameState.elapsedSec += 1;
+
+                gameState.teams.forEach(t => {
+                    t.secondsLeft -= 1;
+                });
+
+                const completedTeams = gameState.teams.filter(t => t.secondsLeft <= 0);
+                if (completedTeams.length > 0) {
+                    gameState.teams = gameState.teams.filter(t => t.secondsLeft > 0);
+                    completedTeams.forEach(ct => {
+                        const hosp = gameState.hospitals.find(h => h.name === ct.destination);
+                        if (hosp && hosp.beds < hosp.maxBeds) {
+                            hosp.beds += 1;
+                        }
+                    });
+                }
+
+                if (gameState.mode === 'idle') {
+                    if (gameState.cooldownSec > 0) {
+                        gameState.cooldownSec -= 1;
+                    } else {
+                        createCall(false);
+                        break;
+                    }
+                }
+            }
+
+            renderSidePanels();
+            if (gameState.mode === 'idle') {
+                renderCallPanel();
+            }
+        }, 1000);
+
+        // =====================================================================
+        // ARAYUZ RENDER FONKSIYONLARI
+        // =====================================================================
+        function renderUI() {
+            renderSidePanels();
+            renderCallPanel();
+        }
+
+        function renderSidePanels() {
+            document.getElementById('shift-clock').textContent = `Vardiya ${formatSec(gameState.elapsedSec)} • Havuz: 223`;
+            document.getElementById('stat-score').textContent = String(gameState.score);
+            document.getElementById('stat-rep').textContent = `${gameState.reputation}%`;
+            document.getElementById('stat-resolved').textContent = String(gameState.resolved);
+
+            const bedOk = hasFreeBed();
+            const hospBadge = document.getElementById('hospital-status-badge');
+            hospBadge.textContent = bedOk ? 'Yatak Var' : 'Kapasite Dolu';
+            hospBadge.className = bedOk
+                ? 'text-xs font-semibold text-emerald-400'
+                : 'text-xs font-bold text-rose-400';
+
+            document.getElementById('hospital-cards').innerHTML = gameState.hospitals.map(h => {
+                const full = h.beds === 0;
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-900/80 border ${full ? 'border-rose-500/45' : 'border-slate-800'} flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs sm:text-sm font-bold text-white">${h.name}</div>
+                            <div class="text-xs text-slate-400">${full ? 'Boş yatak yok' : 'Kabul açık'}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${full ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                            ${h.beds}/${h.maxBeds}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('team-count-badge').textContent = `${gameState.teams.length} Ekip`;
+            const teamsBox = document.getElementById('teams-box');
+            if (gameState.teams.length === 0) {
+                teamsBox.innerHTML = '<div class="text-slate-500 py-2">Henüz sahada ekip yok.</div>';
+            } else {
+                teamsBox.innerHTML = gameState.teams.map(t => `
+                    <div class="p-2.5 rounded-xl bg-slate-900/85 border border-slate-800 flex items-center justify-between gap-2">
+                        <div class="truncate">
+                            <span class="font-bold text-sky-300">${t.unit}</span>
+                            <span class="text-slate-400 ml-1">• ${t.address}</span>
+                            <div class="text-[11px] text-slate-400 truncate">${t.destination}</div>
+                        </div>
+                        <span class="text-xs font-mono text-amber-300 shrink-0">${t.secondsLeft}sn</span>
+                    </div>
+                `).join('');
+            }
+
+            const logsBox = document.getElementById('logs-box');
+            if (gameState.logs.length === 0) {
+                logsBox.innerHTML = '<div class="text-slate-500 py-2">Henüz kayıt yok.</div>';
+            } else {
+                logsBox.innerHTML = gameState.logs.map(entry => `
+                    <div class="p-2 rounded-xl bg-slate-900/65 border border-slate-800/80 flex items-start gap-2">
+                        <span class="font-mono text-[11px] text-slate-500 shrink-0">${entry.time}</span>
+                        <span class="text-slate-200">${entry.text}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderCallPanel() {
+            const idleEl = document.getElementById('idle-view');
+            const incomingEl = document.getElementById('incoming-view');
+            const activeEl = document.getElementById('active-view');
+            const badge = document.getElementById('call-badge');
+            const codeLbl = document.getElementById('call-code-label');
+            const moodPill = document.getElementById('caller-mood-pill');
+
+            idleEl.classList.add('hidden');
+            incomingEl.classList.add('hidden');
+            activeEl.classList.add('hidden');
+
+            if (gameState.mode === 'idle' || !gameState.call) {
+                idleEl.classList.remove('hidden');
+                badge.textContent = 'HAT HAZIR';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300';
+                codeLbl.textContent = '---';
+                moodPill.textContent = 'Durum: ---';
+                document.getElementById('waiting-status-text').textContent = gameState.cooldownSec > 0
+                    ? `Yeni çağrı bekleniyor (${gameState.cooldownSec}sn)...`
+                    : 'Hat açık, çağrı bağlanıyor...';
+                return;
+            }
+
+            const call = gameState.call;
+            codeLbl.textContent = call.code;
+            moodPill.textContent = `Durum: ${call.mood}`;
+
+            if (call.mood === 'Tartışma') {
+                moodPill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35';
+            } else if (call.mood === 'Gergin') {
+                moodPill.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35';
+            } else {
+                moodPill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300';
+            }
+
+            if (gameState.mode === 'incoming') {
+                incomingEl.classList.remove('hidden');
+                badge.textContent = 'GELEN ÇAĞRI';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40';
+                document.getElementById('incoming-caller-name').textContent = call.caller;
+                document.getElementById('incoming-region-text').textContent = call.region;
+                return;
+            }
+
+            activeEl.classList.remove('hidden');
+            badge.textContent = 'AKTİF ÇAĞRI';
+            badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+
+            document.getElementById('active-caller-name').textContent = call.caller;
+            document.getElementById('active-caller-region').textContent = call.region;
+
+            const transcriptBox = document.getElementById('transcript-box');
+            transcriptBox.innerHTML = call.messages.map(m => {
+                const isOp = m.speaker === 'Operatör';
+                return `
+                    <div class="p-2.5 rounded-xl ${isOp ? 'bg-sky-950/40 border border-sky-500/25 text-sky-100 ml-4' : 'bg-slate-900 border border-slate-800 text-slate-200 mr-4'}">
+                        <div class="text-[11px] font-bold ${isOp ? 'text-sky-300' : 'text-amber-300'} mb-0.5">${m.speaker}</div>
+                        <div class="leading-relaxed">${m.text}</div>
+                    </div>
+                `;
+            }).join('');
+            transcriptBox.scrollTop = transcriptBox.scrollHeight;
+
+            const totalTurns = DIALOGUE_TURNS.length;
+            const turnsFinished = gameState.turnIndex >= totalTurns;
+            document.getElementById('round-label').textContent = turnsFinished
+                ? `${totalTurns}/${totalTurns} Tur Tamam`
+                : `${gameState.turnIndex + 1}/${totalTurns} Tur`;
+
+            const choices = getActiveTurnChoices();
+            document.getElementById('dialogue-options-box').innerHTML = choices.map((ch, idx) => {
+                const stateCls = turnsFinished
+                    ? 'bg-slate-900/50 border-slate-800 text-slate-500 cursor-not-allowed'
+                    : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 hover:border-sky-400 text-slate-100 cursor-pointer';
+                return `
+                    <button type="button" ${turnsFinished ? 'disabled' : ''} onclick="chooseDialogue(${idx})" class="w-full p-3 rounded-2xl border text-left text-xs sm:text-sm leading-snug transition ${stateCls}">
+                        ${ch.text}
+                    </button>
+                `;
+            }).join('');
+
+            const totalCollected = getCollectedTotal(call);
+            document.getElementById('mandatory-count-badge').textContent = `${totalCollected}/3`;
+
+            const infoConfig = [
+                { key: 'location', btn: 'info-btn-location', val: 'info-val-location', doneText: `${call.region} • ${call.address}` },
+                { key: 'situation', btn: 'info-btn-situation', val: 'info-val-situation', doneText: 'Durum kaydedildi' },
+                { key: 'need', btn: 'info-btn-need', val: 'info-val-need', doneText: UNIT_NAMES[call.unit] }
+            ];
+
+            infoConfig.forEach(item => {
+                const done = Boolean(call.collected[item.key]);
+                const btnEl = document.getElementById(item.btn);
+                const valEl = document.getElementById(item.val);
+                if (done) {
+                    btnEl.className = 'p-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/25 text-emerald-200 text-left transition cursor-default';
+                    valEl.textContent = item.doneText;
+                    valEl.className = 'text-xs text-emerald-300 mt-0.5 truncate';
+                } else {
+                    btnEl.className = 'p-3 rounded-2xl border border-slate-700 hover:border-sky-400 bg-slate-900/80 hover:bg-slate-800 text-slate-100 text-left transition cursor-pointer';
+                    valEl.textContent = 'Bilgi al';
+                    valEl.className = 'text-xs text-slate-400 mt-0.5 truncate';
+                }
+            });
+
+            const interventionBox = document.getElementById('scene-intervention-box');
+            if (!hasFreeBed() && totalCollected === 3 && gameState.turnIndex >= 1) {
+                interventionBox.classList.remove('hidden');
+                document.getElementById('scene-intervention-choices').innerHTML = SCENE_INTERVENTION_LIST.map(opt => {
+                    const active = gameState.chosenInterventionId === opt.id;
+                    return `
+                        <button type="button" onclick="pickIntervention('${opt.id}')" class="p-3 rounded-2xl border text-left transition cursor-pointer ${active ? 'bg-amber-400/20 border-amber-300 text-white' : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:border-amber-400/60'}">
+                            <div class="text-xs font-bold">${opt.title}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">${opt.summary}</div>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                interventionBox.classList.add('hidden');
+            }
+        }
+
+        // =====================================================================
+        // AYARLAR KONTROLLERI
+        // =====================================================================
+        function openSettingsModal(show) {
+            AudioEngine.tap();
+            const modal = document.getElementById('settings-modal');
+            if (!modal) return;
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                syncSettingsUI();
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function cycleSoundSetting() {
+            settings.soundEnabled = !settings.soundEnabled;
+            if (settings.soundEnabled) AudioEngine.tap();
+            syncSettingsUI();
+        }
+
+        function cycleRingtoneSetting() {
+            const order = ['klasik', 'yumusak', 'dijital'];
+            const nextIdx = (order.indexOf(settings.ringtone) + 1) % order.length;
+            settings.ringtone = order[nextIdx];
+            AudioEngine.ringtone();
+            syncSettingsUI();
+        }
+
+        function setDialogueSpeed(spd) {
+            settings.speed = spd;
+            AudioEngine.tap();
+            syncSettingsUI();
+        }
+
+        function setFontScale(scaleKey) {
+            settings.fontScale = scaleKey;
+            const map = { sm: '0.92', md: '1', lg: '1.12' };
+            document.documentElement.style.setProperty('--font-scale', map[scaleKey] || '1');
+            AudioEngine.tap();
+            syncSettingsUI();
+        }
+
+        function setThemeMode(mode) {
+            settings.theme = mode;
+            document.body.classList.remove('theme-high-contrast', 'theme-daylight');
+            if (mode === 'high-contrast') {
+                document.body.classList.add('theme-high-contrast');
+            } else if (mode === 'daylight') {
+                document.body.classList.add('theme-daylight');
+            }
+            AudioEngine.tap();
+            syncSettingsUI();
+        }
+
+        function setTensionLevel(level) {
+            settings.tension = level;
+            AudioEngine.tap();
+            syncSettingsUI();
+        }
+
+        function syncSettingsUI() {
+            const soundBtn = document.getElementById('opt-sound-btn');
+            soundBtn.textContent = settings.soundEnabled ? 'Açık' : 'Kapalı';
+            soundBtn.className = settings.soundEnabled
+                ? 'p-2 px-4 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer'
+                : 'p-2 px-4 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer';
+
+            const ringLabels = { klasik: 'Klasik', yumusak: 'Yumuşak', dijital: 'Dijital' };
+            document.getElementById('opt-ringtone-btn').textContent = ringLabels[settings.ringtone] || 'Klasik';
+
+            const activeCls = 'p-2 px-3 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer';
+            const idleCls = 'p-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer';
+
+            document.getElementById('opt-speed-1').className = settings.speed === 1 ? activeCls : idleCls;
+            document.getElementById('opt-speed-15').className = settings.speed === 1.5 ? activeCls : idleCls;
+            document.getElementById('opt-speed-2').className = settings.speed === 2 ? activeCls : idleCls;
+
+            document.getElementById('opt-font-sm').className = settings.fontScale === 'sm' ? activeCls : idleCls;
+            document.getElementById('opt-font-md').className = settings.fontScale === 'md' ? activeCls : idleCls;
+            document.getElementById('opt-font-lg').className = settings.fontScale === 'lg' ? activeCls : idleCls;
+
+            document.getElementById('opt-theme-dark').className = settings.theme === 'dark' ? activeCls : idleCls;
+            document.getElementById('opt-theme-contrast').className = settings.theme === 'high-contrast' ? activeCls : idleCls;
+            document.getElementById('opt-theme-light').className = settings.theme === 'daylight' ? activeCls : idleCls;
+
+            document.getElementById('opt-tension-low').className = settings.tension === 'low' ? activeCls : idleCls;
+            document.getElementById('opt-tension-balanced').className = settings.tension === 'balanced' ? activeCls : idleCls;
+        }
+
+        function clearCommandLogs() {
+            AudioEngine.tap();
+            gameState.logs = [];
+            renderSidePanels();
+        }
+
+        function resetShiftState() {
+            AudioEngine.tap();
+            gameState = {
+                running: true,
+                score: 0,
+                reputation: 100,
+                resolved: 0,
+                elapsedSec: 0,
+                cooldownSec: 0,
+                mode: 'idle',
+                seenScenarioIds: [],
+                call: null,
+                turnIndex: 0,
+                chosenInterventionId: SCENE_INTERVENTION_LIST[0].id,
+                hospitals: buildDefaultHospitals(),
+                teams: [],
+                logs: []
+            };
+            openSettingsModal(false);
+            createCall(true);
+            pushToast('Vardiya sıfırlandı.');
+        }
+
+        renderUI();
+    </script>
+</body>
+</html>
