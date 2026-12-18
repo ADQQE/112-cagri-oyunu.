@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -27,7 +26,7 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(circle at top right, rgba(239, 68, 68, 0.14), transparent 36%),
+        radial-gradient(circle at top right, rgba(239, 68, 68, 0.18), transparent 36%),
         radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.14), transparent 38%),
         var(--bg-main);
       color: #f8fafc;
@@ -35,7 +34,6 @@
       margin: 0;
     }
 
-    /* Kaydırma çubuğu inceltme */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -48,7 +46,6 @@
       border-radius: 9999px;
     }
 
-    /* Gelen çağrı nabız animasyonu */
     @keyframes pulseRing {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
       70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
@@ -58,7 +55,6 @@
       animation: pulseRing 1.8s infinite;
     }
 
-    /* Mesaj giriş animasyonu */
     @keyframes slideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -67,12 +63,15 @@
       animation: slideUp 0.25s ease-out forwards;
     }
 
-    /* Ekip seçim kartı */
-    .unit-btn.selected {
-      background: rgba(59, 130, 246, 0.22);
-      border-color: #60a5fa;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
     }
+    .tension-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
     .unit-btn.selected-amb {
       background: rgba(239, 68, 68, 0.22);
       border-color: #f87171;
@@ -92,10 +91,8 @@
 </head>
 <body class="flex flex-col min-h-screen">
 
-  <!-- ÜST BİLGİ PANELİ -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-4xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <!-- Sol: Logo ve Başlık -->
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40 font-extrabold text-sm tracking-tight border border-red-400/40">
           112
@@ -109,8 +106,11 @@
         </div>
       </div>
 
-      <!-- Sağ: İstatistikler ve Kontroller -->
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/70 text-center">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">İhtar</div>
+          <div id="strikeVal" class="text-xs sm:text-sm font-bold text-rose-400">0/3</div>
+        </div>
         <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/70 text-center">
           <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Puan</div>
           <div id="scoreVal" class="text-xs sm:text-sm font-bold text-amber-400">0</div>
@@ -119,17 +119,11 @@
           <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Vaka</div>
           <div id="caseCounterVal" class="text-xs sm:text-sm font-bold text-emerald-400">0/0</div>
         </div>
-        <div class="hidden sm:block px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/70 text-center">
-          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Havuz</div>
-          <div id="poolVal" class="text-xs sm:text-sm font-bold text-sky-400">56</div>
-        </div>
 
-        <!-- Vaka Defteri Butonu -->
         <button id="openLogbookBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95" title="Vaka Defteri">
           📋 Defter
         </button>
 
-        <!-- Ses Aç/Kapa -->
         <button id="soundToggleBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95" title="Ses Efektleri">
           🔊
         </button>
@@ -137,10 +131,8 @@
     </div>
   </header>
 
-  <!-- ANA İÇERİK ALANI -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-3 py-4 flex flex-col gap-3">
 
-    <!-- 1. BAŞLANGIÇ EKRANI -->
     <section id="startScreen" class="my-auto py-4">
       <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl text-center max-w-xl mx-auto">
         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 flex items-center justify-center shadow-xl shadow-red-900/50 border border-red-400/30 call-pulse">
@@ -150,22 +142,21 @@
           112 Acil Komuta Merkezi
         </h1>
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
-          Gelen acil çağrıları yanıtla, doğru soruları sorarak <span class="text-emerald-400 font-semibold">Konum</span>, <span class="text-emerald-400 font-semibold">Durum</span> ve <span class="text-emerald-400 font-semibold">Yardım İhtiyacı</span> bilgilerini topla; ardından en uygun ekipleri olay yerine sevk et.
+          Sert argo, küfür ve kriz anlarında soğukkanlı kal. Hatalı sevklerde <span class="text-rose-400 font-semibold">ihtar</span> alırsın; 3. ihtarda savunamazsan ihraç edilirsin.
         </p>
 
-        <!-- Özet Kartları -->
         <div class="grid grid-cols-3 gap-2 mb-6 text-left">
           <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
-            <div class="text-lg font-extrabold text-sky-400">56</div>
-            <div class="text-[11px] text-slate-400">Farklı Gerçekçi Vaka</div>
+            <div class="text-lg font-extrabold text-rose-400">3</div>
+            <div class="text-[11px] text-slate-400">İhtar Sınırı</div>
           </div>
           <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
-            <div class="text-lg font-extrabold text-amber-400">6</div>
-            <div class="text-[11px] text-slate-400">Ana Vaka Kategorisi</div>
+            <div class="text-lg font-extrabold text-amber-400">Savunma</div>
+            <div class="text-[11px] text-slate-400">Kayıt &amp; Protokol</div>
           </div>
           <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
-            <div class="text-lg font-extrabold text-red-400">3</div>
-            <div class="text-[11px] text-slate-400">Acil Müdahale Ekibi</div>
+            <div id="poolCountStart" class="text-lg font-extrabold text-sky-400">70</div>
+            <div class="text-[11px] text-slate-400">Gerçek Vaka</div>
           </div>
         </div>
 
@@ -175,10 +166,7 @@
       </div>
     </section>
 
-    <!-- 2. OYUN EKRANI -->
     <section id="gameScreen" class="hidden flex-col gap-3">
-
-      <!-- Üst Çağrı Bilgi Şeridi -->
       <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 shadow-lg flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -187,6 +175,9 @@
               AKTİF ÇAĞRI
             </span>
             <span id="caseCodeTag" class="text-xs font-mono text-slate-400">#VAK-01</span>
+            <span id="tensionTag" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Tansiyon: Sakin
+            </span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -199,7 +190,6 @@
           </div>
         </div>
 
-        <!-- Toplanan Bilgiler Çipleri -->
         <div class="grid grid-cols-3 gap-2">
           <div id="infoLoc" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold bg-slate-950/80 border border-slate-800 text-slate-500 transition">
             <span>📍</span> <span>Konum</span>
@@ -213,28 +203,21 @@
         </div>
       </div>
 
-      <!-- Canlı Telsiz / Diyalog Dökümü -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
         <div class="px-3 py-2 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
           <span class="font-semibold text-slate-300">Telsiz ve Çağrı Dökümü</span>
           <span id="callerLabel">Arayan Hat: Açık</span>
         </div>
-        <div id="chatLog" class="p-3 flex flex-col gap-2.5 max-h-[34vh] sm:max-h-[38vh] overflow-y-auto">
-          <!-- Diyalog baloncukları JS ile eklenir -->
-        </div>
+        <div id="chatLog" class="p-3 flex flex-col gap-2.5 max-h-[34vh] sm:max-h-[38vh] overflow-y-auto"></div>
       </div>
 
-      <!-- Soru Sorma Seçenekleri -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-lg">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
           Arayana Soru Sor
         </div>
-        <div id="questionButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <!-- Soru butonları JS ile doldurulur -->
-        </div>
+        <div id="questionButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
       </div>
 
-      <!-- Ekip Sevk ve Karar Paneli -->
       <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 shadow-lg flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -269,7 +252,7 @@
       </div>
     </section>
 
-    <!-- 3. VAKA SONUÇ / GERİ BİLDİRİM MODALI -->
+    <!-- VAKA SONUÇ MODALI -->
     <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl flex flex-col gap-3">
         <div class="flex items-center justify-between">
@@ -305,20 +288,65 @@
       </div>
     </div>
 
-    <!-- 4. VAKA DEFTERİ / ÖZET MODALI -->
+    <!-- İHTAR / SAVUNMA MODALI -->
+    <div id="defenseModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-slate-900 border-2 border-rose-500/60 rounded-3xl p-5 shadow-2xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/50">
+            ⚖️ DİSİPLİN KURULU — 3. İHTAR
+          </span>
+          <span class="text-xs font-mono text-rose-300">SAVUNMA GEREKLİ</span>
+        </div>
+
+        <h3 class="text-lg font-extrabold text-white">Görevden İhraç Eşiğindesin</h3>
+        <p id="defenseReason" class="text-xs sm:text-sm text-slate-300 bg-slate-950/80 border border-slate-800 rounded-2xl p-3 leading-relaxed">
+          Üst üste hatalı sevk/kapatma kayıtların nedeniyle hakkında inceleme başlatıldı. Kendini savun:
+        </p>
+
+        <div id="defenseOptions" class="flex flex-col gap-2">
+          <button type="button" data-def="tape" class="def-btn text-left px-3.5 py-3 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-100 transition">
+            🎙️ <strong>Telsiz Kaydını Sun:</strong> &quot;Arayan küfür kıyamet bağırdı, çelişkili bilgi verdi.&quot;
+          </button>
+          <button type="button" data-def="protocol" class="def-btn text-left px-3.5 py-3 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-100 transition">
+            📘 <strong>Protokol Gerekçesi:</strong> &quot;Kaynak tasarrufu ve güvenlik için bu kararı aldım.&quot;
+          </button>
+          <button type="button" data-def="admit" class="def-btn text-left px-3.5 py-3 rounded-2xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-xs sm:text-sm text-rose-200 transition">
+            🏳️ <strong>İtiraz Etme:</strong> &quot;Hatayı kabul ediyorum, kurula bırakıyorum.&quot;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- İHRAÇ / OYUN BİTTİ MODALI -->
+    <div id="firedModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-slate-900 border-2 border-rose-600 rounded-3xl p-6 shadow-2xl text-center flex flex-col gap-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-600/20 border border-rose-500/50 flex items-center justify-center text-2xl">
+          🚫
+        </div>
+        <h3 class="text-xl font-black text-white">Komuta Merkezinden İhraç Edildin</h3>
+        <p id="firedSummary" class="text-sm text-slate-300 leading-relaxed">
+          Savunman kabul edilmedi ve vardiyan sonlandırıldı.
+        </p>
+        <button id="restartAfterFiredBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm transition active:scale-[0.98] mt-1">
+          🔄 Yeni Oyun Başlat
+        </button>
+      </div>
+    </div>
+
+    <!-- VAKA DEFTERİ MODALI -->
     <div id="logbookModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-lg max-h-[85vh] bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl flex flex-col gap-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <h3 class="text-base font-extrabold text-white">Vaka Defteri ve İstatistikler</h3>
-            <p class="text-[11px] text-slate-400">Toplam 56 vakalık komuta havuzu ve son kararların</p>
+            <p class="text-[11px] text-slate-400">70 vakalık komuta havuzu ve son kararların</p>
           </div>
           <button id="closeLogbookBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-            <div id="statTotalPool" class="text-base font-extrabold text-sky-400">56</div>
+            <div id="statTotalPool" class="text-base font-extrabold text-sky-400">70</div>
             <div class="text-[10px] text-slate-400">Toplam Havuz</div>
           </div>
           <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
@@ -345,998 +373,629 @@
 
   <script>
     /**
-     * =========================================================
-     * 112 ACİL KOMUTA MERKEZİ - 56 ADET ELLE YAZILMIŞ VAKA HAVUZU
-     * =========================================================
-     * Kategoriler:
-     * 1. Sağlık ve Medikal (14 vaka)
-     * 2. Yaralanma ve Travma (11 vaka)
-     * 3. Boğulma ve Kurtarma (9 vaka)
-     * 4. Yangın ve Doğal Afet (10 vaka)
-     * 5. Asayiş ve Güvenlik (7 vaka)
-     * 6. Asılsız/Yanlış Çağrılar (5 vaka)
-     * Toplam: 56 vaka
+     * 70 Adet Birbirinden Farklı Gerçekçi 112 Çağrısı
+     * Küfür/argo oranı yüksek (~%70+ vakada doğrudan argo/küfür, sansürsüz).
      */
     const CASES = [
-      // --- 1. SAĞLIK VE MEDİKAL (14) ---
-      {
-        id: "MED-01",
-        category: "Sağlık ve Medikal",
-        title: "Şiddetli Göğüs Ağrısı (Kalp Krizi Şüphesi)",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Alo 112! Babam birden göğsünü tutup koltuğa yığıldı, sol kolunun uyuştuğunu söylüyor!",
+      // 1. SAĞLIK VE MEDİKAL (18)
+      { id: "VAK-01", category: "Sağlık ve Medikal", title: "Göğüs Ağrısı ve Sol Kol Uyuşması", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Alo 112, babam göğsünü tutup yıkıldı! Lan bu ambulans nerede kaldı amına koyayım, adam gidiyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam açık adresinizi ve daire numaranızı söyler misiniz?", reply: "İstasyon Mahallesi, Gül Sokak, No:14, Kat:2 Daire:5. Kapıyı açık bırakıyorum." },
-          { type: "status", label: "Bilinç ve nefes sor", text: "Bilinci açık mı, şu an düzenli nefes alabiliyor mu?", reply: "Bilinci açık, konuşabiliyor ama ter içinde ve nefes alırken zorlanıyor." },
-          { type: "need", label: "Ek risk/öykü sor", text: "Daha önce kalp rahatsızlığı var mıydı, ilaç kullanıyor mu?", reply: "Evet tansiyon ve kalp ilacı kullanıyordu, lütfen acele edin!" }
+          { type: "loc", label: "Konumu sor", text: "Tam açık adresinizi söyler misiniz?", reply: "İstasyon Mah. Gül Sok. No:14 Kat:2! Çabuk olun sikerim geç kalmayın!" },
+          { type: "status", label: "Bilinç ve nefes sor", text: "Bilinci açık mı, nefes alabiliyor mu?", reply: "Ter içinde, sol kolu uyuşmuş, zor nefes alıyor orospu çocuğu hastalık aniden vurdu!" },
+          { type: "need", label: "Öykü sor", text: "Daha önce kalp rahatsızlığı var mıydı?", reply: "Evet, kalp ilacı kullanıyor, hemen yollayın!" }
         ],
-        feedback: "Göğüs ağrısı ve sol kol uyuşması akut koroner sendrom bulgusudur. Acil Ambulans (Kırmızı Kod) sevk edilmesi hayat kurtarır."
-      },
-      {
-        id: "MED-02",
-        category: "Sağlık ve Medikal",
-        title: "Ani Konuşma Bozukluğu (İnme Şüphesi)",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Yardım edin lütfen, anneannem az önce konuşurken kelimeleri karıştırmaya başladı, yüzünün bir tarafı sarktı!",
+        feedback: "Göğüs ağrısı ve sol kol uyuşmasında Kırmızı Kod Ambulans sevk edilmelidir." },
+      { id: "VAK-02", category: "Sağlık ve Medikal", title: "Ani Yüz Felci / İnme Şüphesi", priority: "Kırmızı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Anneannemin sağ yüzü sarktı amına koyayım, kelimeleri karıştırıyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Nerede bulunuyorsunuz, ekip hangi adrese gelsin?", reply: "Çınar Caddesi, Huzur Sitesi B Blok Daire:9. Güvenliğe haber verdim." },
-          { type: "status", label: "Durumu sor", text: "İki kolunu birden kaldırabiliyor mu, bilinci yerinde mi?", reply: "Bizi duyuyor ama sağ kolunu kaldıramıyor ve çok huzursuz." },
-          { type: "need", label: "Zaman bilgisi sor", text: "Bu belirtiler tam olarak kaç dakika önce başladı?", reply: "En fazla 10 dakika oldu, çay içerken aniden gelişti." }
+          { type: "loc", label: "Konumu sor", text: "Hangi adrese ekip gelsin?", reply: "Çınar Cad. Huzur Sitesi B Blok Daire:9." },
+          { type: "status", label: "Durumu sor", text: "Kolunu kaldırabiliyor mu?", reply: "Hayır, sağ kolunu tutamıyor, siktir ya." },
+          { type: "need", label: "Başlangıç süresi", text: "Kaç dakika önce başladı?", reply: "Yaklaşık 10 dakika oldu." }
         ],
-        feedback: "Yüzde asimetri, kol güçsüzlüğü ve konuşma bozukluğu inme (felç) belirtisidir. İlk saatler kritik olduğundan Kırmızı Kod Ambulans gönderilmelidir."
-      },
-      {
-        id: "MED-03",
-        category: "Sağlık ve Medikal",
-        title: "Ağır Astım Atağı",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Alo 112, eşim astım krizi geçiriyor, spreyini kullandı ama nefes alamıyor!",
+        feedback: "İnme şüphesinde ilk dakikalar kritiktir; Ambulans gerekir." },
+      { id: "VAK-03", category: "Sağlık ve Medikal", title: "Ağır Astım Krizi", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Eşim spreyi bastı ama hırıltıdan nefes alamıyor, siktir ya açılmıyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Açık adresinizi alabilir miyim?", reply: "Bahçelievler 3. Sokak, Kaya Apartmanı No:8 Kat:3." },
-          { type: "status", label: "Solunum durumunu sor", text: "Tam cümle kurabiliyor mu, dudaklarında morarma var mı?", reply: "Sadece tek tek kelimeler söylüyor, hırıltılı nefes alıyor." },
-          { type: "need", label: "Ek detay sor", text: "Spreyini en son kaç dakika önce kullandı?", reply: "5 dakika önce iki fıs yaptı ama rahatlamadı." }
+          { type: "loc", label: "Konumu sor", text: "Açık adresinizi alabilir miyim?", reply: "Bahçelievler 3. Sok. Kaya Apt. No:8! Ulan çabuk!" },
+          { type: "status", label: "Solunum sor", text: "Cümle kurabiliyor mu?", reply: "Hayır, dudakları morarmaya başladı orospu çocuğu!" },
+          { type: "need", label: "İlaç zamanı", text: "Sprey ne zaman kullanıldı?", reply: "5 dakika önce." }
         ],
-        feedback: "İlaçla rahatlamayan ağır astım atağında acil solunum desteği gerekir. Ambulans doğru karardır."
-      },
-      {
-        id: "MED-04",
-        category: "Sağlık ve Medikal",
-        title: "Alerjik Reaksiyon (Anafilaksi)",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Arı soktuğundan beri arkadaşımın yüzü şişmeye başladı, boğazında tıkanıklık hissediyor!",
+        feedback: "İlaçla rahatlamayan astım atağında acil Ambulans gerekir." },
+      { id: "VAK-04", category: "Sağlık ve Medikal", title: "Arı Sokması Sonrası Anafilaksi", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Arı soktu amına koyayım, arkadaşımın yüzü şişti, boğazı kapanıyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam olarak hangi park veya sokaktasınız?", reply: "Kültür Park'ın güney girişindeki yürüyüş yolunun yanındaki banktayız." },
-          { type: "status", label: "Bilinç ve nefes sor", text: "Nefes darlığı veya baş dönmesi var mı?", reply: "Başım dönüyor diyor, sesi kısıldı, nefes almakta zorlanıyor." },
-          { type: "need", label: "Alerji öyküsü sor", text: "Yanında adrenalin kalemi gibi bir ilacı var mı?", reply: "Hayır yanında hiçbir ilaç yok, ilk kez böyle oluyor." }
+          { type: "loc", label: "Konumu sor", text: "Hangi parktasınız?", reply: "Kültür Park güney girişi banklar." },
+          { type: "status", label: "Nefes sor", text: "Ses kısıklığı var mı?", reply: "Evet, hırıltılı nefes alıyor, sikeyim böyle işi." },
+          { type: "need", label: "İlaç sor", text: "Adrenalin kalemi var mı?", reply: "Hayır, yanında hiçbir şey yok." }
         ],
-        feedback: "Arı sokması sonrası gelişen solunum sıkıntısı ve şişlik anafilaksi belirtisidir; Kırmızı Kod Ambulans gerektirir."
-      },
-      {
-        id: "MED-05",
-        category: "Sağlık ve Medikal",
-        title: "Düşük Kan Şekeri / Bilinç Bulanıklığı",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Alo, iş yerimizdeki bir personel terlemeye başladı, sersemledi ve sorulanlara saçma cevaplar veriyor.",
+        feedback: "Anafilaksi şüphesinde Kırmızı Kod Ambulans şarttır." },
+      { id: "VAK-05", category: "Sağlık ve Medikal", title: "Düşük Kan Şekeri (Hipoglisemi)", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "İş yerindeki piç terliyor, saçma konuşuyor, ayakta duramıyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "İş yerinizin açık adresi nedir?", reply: "Organize Sanayi Bölgesi 2. Cadde, Yıldız Tekstil giriş katı." },
-          { type: "status", label: "Bilinç durumunu sor", text: "Yutkunabiliyor mu, gözleri açık mı?", reply: "Gözleri yarı açık, ayakta duramıyor, sandalyeye oturttuk." },
-          { type: "need", label: "Sağlık öyküsü sor", text: "Bilinen diyabet hastalığı var mı?", reply: "Evet insülin kullanıyor, sabah kahvaltı yapmamıştı." }
+          { type: "loc", label: "Konumu sor", text: "İş yerinin adresi nedir?", reply: "OSB 2. Cad. Yıldız Tekstil giriş katı." },
+          { type: "status", label: "Bilinç sor", text: "Gözleri açık mı?", reply: "Yarı açık, sandalyeye oturttuk." },
+          { type: "need", label: "Öykü sor", text: "Diyabet hastası mı?", reply: "Evet, insülin kullanıyor." }
         ],
-        feedback: "Diyabetli hastada ani bilinç bulanıklığı ve terleme hipoglisemi şüphesidir; Ambulans ekibi müdahale etmelidir."
-      },
-      {
-        id: "MED-06",
-        category: "Sağlık ve Medikal",
-        title: "Epilepsi (Sara) Nöbeti",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Metro istasyonunda bir kişi aniden yere düşüp kasılmaya başladı, çırpınıyor!",
+        feedback: "Hipoglisemi şüphesinde Ambulans sevk edilmelidir." },
+      { id: "VAK-06", category: "Sağlık ve Medikal", title: "Uzayan Epilepsi Nöbeti", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Metroda biri yere yığıldı, 3 dakikadır çırpınıyor amına koyayım!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi metro istasyonundasınız, çıkış tarafı mı peron mu?", reply: "Merkez İstasyonu, batı turnikelerinin hemen önü." },
-          { type: "status", label: "Nöbet süresini sor", text: "Kasılmalar ne kadar sürdü, başını yere çarptı mı?", reply: "Yaklaşık 3 dakikadır sürüyor, çantasını başının altına koyduk." },
-          { type: "need", label: "Güvenlik durumunu sor", text: "Etrafındaki sert eşyaları uzaklaştırdınız mı?", reply: "Evet herkesi geri çektik, ağzına bir şey koymadık." }
+          { type: "loc", label: "Konumu sor", text: "Hangi istasyon ve çıkış?", reply: "Merkez İstasyonu batı turnikeleri." },
+          { type: "status", label: "Travma sor", text: "Başını yere çarptı mı?", reply: "Çantasını altına koyduk, siktir kaskı da yoktu." },
+          { type: "need", label: "Güvenlik sor", text: "Ağzına cisim koydunuz mu?", reply: "Hayır, etrafı açtık." }
         ],
-        feedback: "Uzayan epilepsi nöbetlerinde ve baş travması riskinde acil Ambulans yönlendirilmelidir."
-      },
-      {
-        id: "MED-07",
-        category: "Sağlık ve Medikal",
-        title: "Sokakta Bayılma (Senkop)",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Otobüs durağında beklerken genç bir kadın başım dönüyor deyip bayıldı.",
+        feedback: "Uzayan nöbetlerde acil Ambulans yönlendirilmelidir." },
+      { id: "VAK-07", category: "Sağlık ve Medikal", title: "Durakta Bayılma", priority: "Sarı", tension: "Sakin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Otobüs durağında genç kadın bayıldı, tam uyanmadı.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi caddede ve hangi duraktasınız?", reply: "Atatürk Bulvarı, Belediye önü durağı." },
-          { type: "status", label: "Bilinç durumunu sor", text: "Şu an uyandı mı, nefes alıp veriyor mu?", reply: "Nefes alıyor ama hala tam açılmadı, gözlerini hafif araladı." },
-          { type: "need", label: "Çevre riskini sor", text: "Güneş altında mı, düşerken bir yere çarptı mı?", reply: "Çok sıcaktı, bankın yanına yavaşça düştü, gölgeye aldık." }
+          { type: "loc", label: "Konumu sor", text: "Hangi durak?", reply: "Atatürk Bulvarı Belediye önü." },
+          { type: "status", label: "Nefes sor", text: "Düzenli nefes alıyor mu?", reply: "Evet, gölgeye aldık." },
+          { type: "need", label: "Düşme sor", text: "Sert bir yere vurdu mu?", reply: "Yavaşça bankın yanına kaydı." }
         ],
-        feedback: "Bayılma sonrası tam uyanamayan hastaya tıbbi değerlendirme için Ambulans sevk edilmelidir."
-      },
-      {
-        id: "MED-08",
-        category: "Sağlık ve Medikal",
-        title: "Çocukta Yüksek Ateş ve Havale",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "İmdat! 3 yaşındaki oğlumun ateşi çok yükseldi, az önce gözleri dalıp titremeye başladı!",
+        feedback: "Bilinç tam açılmayan senkop vakasında Ambulans gerekir." },
+      { id: "VAK-08", category: "Sağlık ve Medikal", title: "Çocukta Yüksek Ateşli Havale", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "3 yaşındaki oğlumun ateşi çıktı, titredi kaldı, sikeyim böyle şansı çabuk gelin!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Sakin olun, açık adresinizi söyler misiniz?", reply: "Yeni Mahalle, Lale Sokak, No:22 Kat:1." },
-          { type: "status", label: "Nöbet durumunu sor", text: "Titreme devam ediyor mu, nefes alıyor mu?", reply: "Durdu gibi ama çok halsiz, nefes alıyor." },
-          { type: "need", label: "Ateş bilgisini sor", text: "Ateşini ölçtünüz mü, kaç dereceydi?", reply: "Termometrede 39.8 görünüyordu, üzerini incelttim." }
+          { type: "loc", label: "Konumu sor", text: "Açık adresinizi verin.", reply: "Yeni Mah. Lale Sok. No:22 Kat:1." },
+          { type: "status", label: "Nefes sor", text: "Nefes alıyor mu?", reply: "Evet ama çok halsiz." },
+          { type: "need", label: "Ateş sor", text: "Ateşi kaç derece?", reply: "39.8 derece ölçtüm." }
         ],
-        feedback: "Çocukluk çağı ateşli havalesi acil değerlendirme gerektirir; Ambulans derhal gönderilmelidir."
-      },
-      {
-        id: "MED-09",
-        category: "Sağlık ve Medikal",
-        title: "Evde Kimyasal Temizlik Maddesi Soluma",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Banyoda çamaşır suyuyla başka bir deterjanı karıştırdım, boğazım yanıyor ve öksürüyorum.",
+        feedback: "Çocukluk çağı ateşli havalesinde Kırmızı Kod Ambulans gerekir." },
+      { id: "VAK-09", category: "Sağlık ve Medikal", title: "Deterjan Karışımı Buharı Soluma", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Banyoda çamaşır suyuyla başka ürünü karıştırdım, boğazım yanıyor amına koyayım.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Şu an açık havaya çıktınız mı, adresiniz nedir?", reply: "Balkona çıktım, adresim: Yıldız Mahallesi, 10. Sokak No:5 Daire:4." },
-          { type: "status", label: "Durumunuzu sor", text: "Nefes darlığı veya baş dönmesi var mı?", reply: "Gözlerim yaşarıyor ve derin nefes alınca göğsüm sızlıyor." },
-          { type: "need", label: "Ortam bilgisini sor", text: "Evde başka etkilenen biri var mı?", reply: "Hayır evde tekim, banyonun kapısını kapattım." }
+          { type: "loc", label: "Konumu sor", text: "Adresiniz nedir?", reply: "Yıldız Mah. 10. Sok. No:5 Daire:4." },
+          { type: "status", label: "Durum sor", text: "Nefes darlığı var mı?", reply: "Balkona çıktım, hafif sıkışma var." },
+          { type: "need", label: "Ortam sor", text: "Evde başkası var mı?", reply: "Yok, banyo kapısını kapattım." }
         ],
-        feedback: "Karışık temizlik maddesi buharı solunum yollarını tahriş eder; Ambulans ile tıbbi kontrol gerekir."
-      },
-      {
-        id: "MED-10",
-        category: "Sağlık ve Medikal",
-        title: "Toplu Gıda Zehirlenmesi Şüphesi",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Ofiste öğle yemeğinden sonra 4 kişi aynı anda şiddetli mide bulantısı ve kusma yaşamaya başladı.",
+        feedback: "Kimyasal buhar solumada Ambulans değerlendirmesi uygundur." },
+      { id: "VAK-10", category: "Sağlık ve Medikal", title: "Ofiste Toplu Gıda Zehirlenmesi", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Öğle yemeğinden sonra 4 kişi kusmaya başladı, lan ne yedirdiler bize!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Ofis binanızın açık adresi nedir?", reply: "Cumhuriyet Meydanı, Merkez Plaza Kat:4." },
-          { type: "status", label: "Hastaların durumunu sor", text: "İçlerinden bayılan ya da bilinci kapanan var mı?", reply: "Bayılan yok ama ikisi ayağa kalkmakta zorlanıyor, halsizler." },
-          { type: "need", label: "Sayı bilgisini sor", text: "Toplam kaç kişi etkilendi?", reply: "Şu an 4 kişi rahatsızlandı, diğerleri iyi." }
+          { type: "loc", label: "Konumu sor", text: "Ofis adresi nedir?", reply: "Cumhuriyet Meydanı Merkez Plaza Kat:4." },
+          { type: "status", label: "Bilinç sor", text: "Bayılan var mı?", reply: "Yok, ikisi ayakta duramıyor." },
+          { type: "need", label: "Sayı sor", text: "Kaç kişi etkilendi?", reply: "Toplam 4 kişi." }
         ],
-        feedback: "Birden fazla kişiyi etkileyen akut gıda zehirlenmesi şüphesinde Ambulans ekibi yönlendirilmelidir."
-      },
-      {
-        id: "MED-11",
-        category: "Sağlık ve Medikal",
-        title: "Doğum Başlangıcı (Acil Ebelik/Ambulans)",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Alo 112, eşimin suyu geldi ve sancıları çok sıklaştı, hastaneye yetiştiremiyoruz!",
+        feedback: "Toplu gıda zehirlenmesi şüphesinde Ambulans sevk edilir." },
+      { id: "VAK-11", category: "Sağlık ve Medikal", title: "Evde Doğum Başlangıcı", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Eşimin suyu geldi, sancılar 2 dakikada bir, ulan hastaneye yetişmez!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Açık adresinizi ve daire numaranızı hemen söyler misiniz?", reply: "Fatih Mahallesi, Karanfil Sokak No:11 Kat:3 Daire:6." },
-          { type: "status", label: "Sancı sıklığını sor", text: "Sancılar kaç dakikada bir geliyor?", reply: "Yaklaşık 2-3 dakikada bir çok şiddetli geliyor." },
-          { type: "need", label: "Hazırlık durumunu sor", text: "Kaçıncı haftada, bilinen bir riskli gebelik mi?", reply: "39. haftada, doktoru normal doğum bekliyordu." }
+          { type: "loc", label: "Konumu sor", text: "Adres ve daire numarası?", reply: "Fatih Mah. Karanfil Sok. No:11 Daire:6." },
+          { type: "status", label: "Sancı sor", text: "Sancılar çok sık mı?", reply: "Evet, 2-3 dakikada bir." },
+          { type: "need", label: "Hafta sor", text: "Kaçıncı haftada?", reply: "39. hafta, riskli denmedi." }
         ],
-        feedback: "Aktif doğum eylemi ve su gelmesi Kırmızı Kod Ambulans gerektiren acil durumdur."
-      },
-      {
-        id: "MED-12",
-        category: "Sağlık ve Medikal",
-        title: "Yaşlı Hastada Ani Nefes Darlığı",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Dedem evde otururken aniden nefes nefese kaldı, oksijen cihazı açık ama rahatlamıyor.",
+        feedback: "Aktif doğum başlangıcında Kırmızı Kod Ambulans gerekir." },
+      { id: "VAK-12", category: "Sağlık ve Medikal", title: "KOAH Hastasında Nefes Darlığı", priority: "Sarı", tension: "Sakin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Dedem evde nefes nefese kaldı, oksijen cihazı açık ama rahatlamıyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Evin açık adresi nedir?", reply: "Zafer Mahallesi, 7. Sokak No:31." },
-          { type: "status", label: "Durumunu sor", text: "Göğüs ağrısı veya öksürük eşlik ediyor mu?", reply: "Göğsünün sıkıştığını söylüyor, çok endişeli." },
-          { type: "need", label: "Hastalık öyküsünü sor", text: "KOAH veya kalp yetmezliği tanısı var mı?", reply: "Evet KOAH hastası, düzenli cihaz kullanıyor." }
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Zafer Mah. 7. Sok. No:31." },
+          { type: "status", label: "Ağrı sor", text: "Göğüs ağrısı var mı?", reply: "Sıkışma hissediyor." },
+          { type: "need", label: "Öykü sor", text: "KOAH tanısı var mı?", reply: "Evet, düzenli cihazlı." }
         ],
-        feedback: "Kronik solunum hastasında ani kötüleşme acil Ambulans değerlendirmesi gerektirir."
-      },
-      {
-        id: "MED-13",
-        category: "Sağlık ve Medikal",
-        title: "Sıcak Çarpması (Şantiye Çalışanı)",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Güneşin altında çalışan bir arkadaşımızın yüzü kıpkırmızı oldu, baş dönmesi ve sersemlik başladı.",
+        feedback: "Kronik solunum hastasında ani kötüleşmede Ambulans gerekir." },
+      { id: "VAK-13", category: "Sağlık ve Medikal", title: "Şantiyede Sıcak Çarpması", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Güneşte çalışan herif kıpkırmızı oldu, sersemledi amına koyayım.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Şantiyenin giriş kapısı ve adresi nedir?", reply: "Güney Çevre Yolu üzeri, yeni köprü inşaatı şantiyesi." },
-          { type: "status", label: "Bilinç durumunu sor", text: "Gölgeye aldınız mı, bilinci açık mı?", reply: "Konteynere aldık, konuşuyor ama kelimeleri yavaş çıkıyor." },
-          { type: "need", label: "Ek belirti sor", text: "Kusma veya titreme var mı?", reply: "Midesi bulanıyor, vücudu çok sıcak." }
+          { type: "loc", label: "Konumu sor", text: "Şantiye nerede?", reply: "Güney Çevre Yolu köprü inşaatı." },
+          { type: "status", label: "Bilinç sor", text: "Konuşabiliyor mu?", reply: "Konteynerde, yavaş konuşuyor." },
+          { type: "need", label: "Kusma sor", text: "Midesi bulanıyor mu?", reply: "Evet, vücudu çok sıcak." }
         ],
-        feedback: "Sıcak çarpması organ hasarına yol açabilir; serinletme devam ederken Ambulans sevk edilmelidir."
-      },
-      {
-        id: "MED-14",
-        category: "Sağlık ve Medikal",
-        title: "Aşırı İlaç Kullanımı / İntoksikasyon Şüphesi",
-        priority: "Kırmızı",
-        units: ["Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Komşum kapıyı zor açtı, masada boş ilaç kutuları vardı, uykulu ve zor konuşuyor!",
+        feedback: "Sıcak çarpmasında Ambulans sevk edilmelidir." },
+      { id: "VAK-14", category: "Sağlık ve Medikal", title: "İlaç Zehirlenmesi Şüphesi", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "Polis"], isFalseCall: false,
+        opening: "Komşumun masasında boş ilaç kutuları var, zor uyanıyor, siktir gelin!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam adresi ve daire numarasını alabilir miyim?", reply: "Esentepe Mahallesi, Akasya Sokak No:9 Daire:2." },
-          { type: "status", label: "Bilinç durumunu sor", text: "Nefes alıyor mu, uyandırabiliyor musunuz?", reply: "Nefes alıyor ama sürekli gözleri kapanıyor, çok sersem." },
-          { type: "need", label: "Güvenlik durumunu sor", text: "Yanında kimse var mı, kapı açık mı?", reply: "Tek yaşıyor, ben kapının önündeyim, polis de gelse iyi olur." }
+          { type: "loc", label: "Konumu sor", text: "Adres ve daire?", reply: "Esentepe Mah. Akasya Sok. No:9 Daire:2." },
+          { type: "status", label: "Nefes sor", text: "Nefes alıyor mu?", reply: "Evet ama gözleri kapanıyor." },
+          { type: "need", label: "Güvenlik sor", text: "Kapı açık mı?", reply: "Ben önündeyim, polis de gelsin." }
         ],
-        feedback: "İlaç zehirlenmesi şüphesinde hem acil tıbbi müdahale (Ambulans) hem de adli/güvenlik kaydı (Polis) birlikte sevk edilmelidir."
-      },
+        feedback: "İntoksikasyon şüphesinde Ambulans ve Polis birlikte sevk edilir." },
+      { id: "VAK-15", category: "Sağlık ve Medikal", title: "Diyaliz Sonrası Tansiyon Düşmesi", priority: "Sarı", tension: "Sakin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Annem diyalizden geldi, buz gibi terliyor ve başı dönüyor.",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Merkez Mah. 5. Sok. No:19." },
+          { type: "status", label: "Bilinç sor", text: "Yatırabildiniz mi?", reply: "Evet, ayaklarını kaldırdık." },
+          { type: "need", label: "Ek şikayet", text: "Göğüs ağrısı var mı?", reply: "Yok, sadece halsizlik." }
+        ],
+        feedback: "Diyaliz sonrası hipotansiyonda Ambulans değerlendirmesi gerekir." },
+      { id: "VAK-16", category: "Sağlık ve Medikal", title: "Şiddetli Karın Ağrısı / Apandisit Şüphesi", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Sağ alt karnımda bıçak gibi ağrı var, iki büklümüm sikeyim ya.",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Kültür Mah. 14. Sok. No:3." },
+          { type: "status", label: "Ateş sor", text: "Ateş veya kusma var mı?", reply: "Bir kez kustum, ateş hafif." },
+          { type: "need", label: "Ulaşım", text: "Tek başına mısınız?", reply: "Evet, evde kimse yok." }
+        ],
+        feedback: "Akut karın ağrısında Ambulans sevk edilebilir." },
+      { id: "VAK-17", category: "Sağlık ve Medikal", title: "Burun Kanaması (Durdurulamayan)", priority: "Sarı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "20 dakikadır burnum kanıyor, tansiyonum da var amına koyayım!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adresiniz nedir?", reply: "İzzet Paşa Mah. 2. Sok. No:12." },
+          { type: "status", label: "Baş dönmesi", text: "Sersemlik var mı?", reply: "Biraz var, öne eğik oturuyorum." },
+          { type: "need", label: "İlaç sor", text: "Kan sulandırıcı alıyor musunuz?", reply: "Evet, tablet kullanıyorum." }
+        ],
+        feedback: "Kan sulandırıcı kullananlarda durmayan burun kanaması Ambulans gerektirir." },
+      { id: "VAK-18", category: "Sağlık ve Medikal", title: "Panik Atak / Hiperventilasyon", priority: "Yeşil", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Ellerim uyuştu, ölüyorum sandım, ulan hızlı hızlı nefes alıyorum.",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Nerede bulunuyorsunuz?", reply: "Gazi Cad. pasaj içi bank." },
+          { type: "status", label: "Göğüs ağrısı", text: "Göğüste baskı var mı?", reply: "Hafif var, kalbim çarpıyor." },
+          { type: "need", label: "Öykü sor", text: "Daha önce oldu mu?", reply: "Evet, panik atak tanım var." }
+        ],
+        feedback: "Ayırıcı tanı ve sakinleştirme için Ambulans yönlendirilir." },
 
-      // --- 2. YARALANMA VE TRAVMA (11) ---
-      {
-        id: "TRV-01",
-        category: "Yaralanma ve Travma",
-        title: "Yüksekten Düşme ve Yaralanma",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Alo 112! Apartmanın merdivenlerinden bir kişi düştü, bacağında ciddi yaralanma var ve kalkamıyor!",
+      // 2. YARALANMA VE TRAVMA (13)
+      { id: "VAK-19", category: "Yaralanma ve Travma", title: "Merdivenden Düşme ve Kırık Şüphesi", priority: "Kırmızı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Apartman merdiveninden düştü, bacağı şişti, sikeyim kalkamıyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Olayın olduğu açık adresi söyler misiniz?", reply: "Merkez Mahallesi, Menekşe Apartmanı No:18 giriş katı." },
-          { type: "status", label: "Bilinç ve durum sor", text: "Bilinci açık mı, baş veya boyun ağrısı söylüyor mu?", reply: "Bilinci açık ama çok ağrısı var, hareket ettirmedik." },
-          { type: "need", label: "Düşme yüksekliği sor", text: "Kaçıncı kattan veya kaç basamaktan düştü?", reply: "Birinci kat merdiven boşluğundan zemine düştü." }
+          { type: "loc", label: "Konumu sor", text: "Hangi apartman?", reply: "Kavaklık Mah. 4. Sok. Deniz Apt." },
+          { type: "status", label: "Kanama sor", text: "Açık kanama var mı?", reply: "Sıyrık var, yoğun kanama yok." },
+          { type: "need", label: "Hareket sor", text: "Oynatmadınız değil mi?", reply: "Hayır, dokunmuyoruz." }
         ],
-        feedback: "Yüksekten düşmelerde omurga ve iç organ yaralanması riski vardır. Hasta oynatılmamalı ve Kırmızı Kod Ambulans gönderilmelidir."
-      },
-      {
-        id: "TRV-02",
-        category: "Yaralanma ve Travma",
-        title: "Çift Araçlı Trafik Kazası",
-        priority: "Kırmızı",
-        units: ["Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Kavşakta iki otomobil çarpıştı! Araçlardan birinin sürücüsü başını direksiyona vurmuş, yol tıkandı!",
+        feedback: "Düşme travmasında Ambulans sevk edilmelidir." },
+      { id: "VAK-20", category: "Yaralanma ve Travma", title: "Kavşakta Trafik Kazası ve Tartışma", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "Polis"], isFalseCall: false,
+        opening: "Kör müsün lan amına koduğumun evladı?! Motorcu yerde yatıyor, sürücüler birbirine giriyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi kavşak veya bulvardasınız?", reply: "Hastane Kavşağı, ışıklardan 50 metre sonra güney yönü." },
-          { type: "status", label: "Yaralı durumunu sor", text: "Kaç yaralı var, araç içinde sıkışan var mı?", reply: "2 yaralı var, ikisi de araçtan çıktı, sıkışma yok." },
-          { type: "need", label: "Yangın/sızıntı riski sor", text: "Araçlardan duman veya yakıt kokusu geliyor mu?", reply: "Hayır duman yok ama trafik tamamen durdu, polis lazım." }
+          { type: "loc", label: "Konumu sor", text: "Hangi kavşak?", reply: "İnönü Bulvarı - İstiklal Cad. kavşağı." },
+          { type: "status", label: "Yaralı sor", text: "Motorcu nefes alıyor mu?", reply: "İnliyor, başı kanıyor." },
+          { type: "need", label: "Kavga riski", text: "Silah veya bıçak var mı?", reply: "Silah yok ama levye çekti piçin biri, polis şart!" }
         ],
-        feedback: "Sıkışma olmayan yaralanmalı trafik kazalarında hem tıbbi müdahale (Ambulans) hem trafik güvenliği (Polis) sevk edilir."
-      },
-      {
-        id: "TRV-03",
-        category: "Yaralanma ve Travma",
-        title: "Motosiklet Kazası (Yola Savrulma)",
-        priority: "Kırmızı",
-        units: ["Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Ana yolda bir motosiklet sürücüsü kayıp düştü, kaskı başında ama yerden kalkamıyor!",
+        feedback: "Yaralanmalı kaza ve tartışmada Ambulans ve Polis gerekir." },
+      { id: "VAK-21", category: "Yaralanma ve Travma", title: "Sıkışmalı Zincirleme Kaza", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "İtfaiye", "Polis"], isFalseCall: false,
+        opening: "Tünel çıkışında 3 araç girdi birbirine, sürücü sıkıştı amına koyayım!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam olarak hangi mevki veya cadde üzerindesiniz?", reply: "Üniversite Bulvarı, benzin istasyonunun tam karşısı." },
-          { type: "status", label: "Bilinç durumunu sor", text: "Bilinci açık mı, kaskını çıkarmadınız değil mi?", reply: "Evet konuşuyor, kaskını çıkarmadık, omuzu çok ağrıyor." },
-          { type: "need", label: "Trafik riskini sor", text: "Yoldan geçen araçlar için güvenlik önlemi alındı mı?", reply: "Dörtlüleri yakıp önüne araç çektik ama yol çok hızlı." }
+          { type: "loc", label: "Konumu sor", text: "Tünelin hangi yönü?", reply: "Batı Tüneli çıkışı sağ şerit." },
+          { type: "status", label: "Sayı sor", text: "Kaç yaralı görüyorsunuz?", reply: "En az 3 yaralı var." },
+          { type: "need", label: "Duman sor", text: "Kaputtan duman var mı?", reply: "Hafif duman çıkıyor." }
         ],
-        feedback: "Motosiklet kazalarında kask çıkarılmadan sabitlenmeli; Ambulans ve yol güvenliği için Polis gönderilmelidir."
-      },
-      {
-        id: "TRV-04",
-        category: "Yaralanma ve Travma",
-        title: "Yaya Geçidinde Yaya Çarpması",
-        priority: "Kırmızı",
-        units: ["Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Yaya geçidinde bir araba yayaya çarptı, kişi yerde yatıyor, çevredekiler etrafında toplandı!",
+        feedback: "Sıkışmalı kazada İtfaiye, Ambulans ve Polis birlikte sevk edilir." },
+      { id: "VAK-22", category: "Yaralanma ve Travma", title: "Cam Kesisi ve Kanama", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Atölyede cam bileğimi kesti, kan durmuyor siktir!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi cadde ve hangi yaya geçidi?", reply: "Gazi Caddesi, ilkokulun önündeki geçit." },
-          { type: "status", label: "Yaralı durumunu sor", text: "Nefes alıyor mu, bilinci yerinde mi?", reply: "Nefes alıyor, inliyor ama tam cevap veremiyor." },
-          { type: "need", label: "Olay yeri durumunu sor", text: "Sürücü olay yerinde mi, gerginlik var mı?", reply: "Sürücü durdu ama kalabalık biraz gerildi." }
+          { type: "loc", label: "Konumu sor", text: "Atölye adresi?", reply: "Sanayi Sitesi B Blok No:19." },
+          { type: "status", label: "Bilinç sor", text: "Baş dönmesi var mı?", reply: "Biraz sersemledim." },
+          { type: "need", label: "Tampon sor", text: "Temiz bezle bastırıyor musunuz?", reply: "Evet, yukarıda tutuyoruz." }
         ],
-        feedback: "Yaya çarpması yüksek enerjili travmadır. Ambulans ve olay yeri güvenliği/adli işlem için Polis gereklidir."
-      },
-      {
-        id: "TRV-05",
-        category: "Yaralanma ve Travma",
-        title: "İş Yerinde El / Kol Yaralanması",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Marangoz atölyesinde bir çalışan makinede elini yaraladı, pansumanla sardık ama hastaneye gitmesi gerek.",
+        feedback: "Yoğun keside acil Ambulans gerekir." },
+      { id: "VAK-23", category: "Yaralanma ve Travma", title: "İnşaattan Kalas Düşmesi", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "İşçinin omzuna kalas düştü, kolunu oynatmıyor piç.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Atölyenin açık adresi nedir?", reply: "Sanayi Sitesi, 4. Blok No:17." },
-          { type: "status", label: "Durumunu sor", text: "Bilinci yerinde mi, baş dönmesi var mı?", reply: "Bilinci açık, biraz solgun ama oturabiliyor." },
-          { type: "need", label: "Makine riskini sor", text: "Makine kapatıldı mı, ortam güvenli mi?", reply: "Evet şarteli indirdik, güvenli bir alanda bekliyor." }
+          { type: "loc", label: "Konumu sor", text: "İnşaat adresi?", reply: "Gazi Cad. No:44." },
+          { type: "status", label: "Bilinç sor", text: "Bilinci açık mı?", reply: "Açık, ağrısı var." },
+          { type: "need", label: "Baş sor", text: "Kafa yarası var mı?", reply: "Baret vardı, görünmüyor." }
         ],
-        feedback: "İş kazalarında stabil ama acil cerrahi değerlendirme gerektiren yaralanmalara Ambulans yönlendirilir."
-      },
-      {
-        id: "TRV-06",
-        category: "Yaralanma ve Travma",
-        title: "Evde Cam Kesiği Yaralanması",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Alo 112, balkon kapısının camı kırıldı, bileğimde derin bir kesik oluştu, çok acıyor.",
+        feedback: "İş kazası travmasında Ambulans sevk edilir." },
+      { id: "VAK-24", category: "Yaralanma ve Travma", title: "Çocukta Kaynar Su Yanığı", priority: "Sarı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Çaydanlık devrildi, çocuğun koluna kaynar su döküldü amına koyayım!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Evinizin açık adresi nedir?", reply: "Pınar Mahallesi, 6. Sokak No:12 Daire:7." },
-          { type: "status", label: "Durumunuzu sor", text: "Temiz bir bezle bastırıyor musunuz, baygınlık hissi var mı?", reply: "Evet havluyla sıkıca bastırıyorum, hafif başım dönüyor." },
-          { type: "need", label: "Yardım durumunu sor", text: "Yanınızda kapıyı açabilecek biri var mı?", reply: "Eşim yanımda, birazdan aşağı inip kapıda bekleyecek." }
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Meşrutiyet Mah. 2. Sok. No:6." },
+          { type: "status", label: "Yanık alanı", text: "Kızarıklık ne kadar?", reply: "Ön kolun tamamı kızardı." },
+          { type: "need", label: "İlk yardım", text: "Soğuk su tuttunuz mu?", reply: "10 dakikadır su tutuyoruz." }
         ],
-        feedback: "Derin cam kesilerinde baskı uygulanarak Ambulans beklenmelidir."
-      },
-      {
-        id: "TRV-07",
-        category: "Yaralanma ve Travma",
-        title: "Mutfakta Kaynar Su Yanığı",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Çaydanlık devrildi, çocuğumun kolu ve omzu kaynar suyla yandı, ağlıyor!",
+        feedback: "Çocukta geniş yanık alanı Ambulans gerektirir." },
+      { id: "VAK-25", category: "Yaralanma ve Travma", title: "Bisiklet Kazası / Kafa Travması", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Kasksız düştü, burnundan kan geliyor, gözü açılmıyor siktir!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hemen adresinizi söyler misiniz?", reply: "Kültür Mahallesi, Park Sokak No:4 Kat:2." },
-          { type: "status", label: "Yanık alanını sor", text: "Yanık bölge geniş mi, su toplaması başladı mı?", reply: "Ön kolu kızardı ve yer yer kabardı, soğuk suya tuttum." },
-          { type: "need", label: "Müdahale sor", text: "Buz veya diş macunu gibi bir şey sürdünüz mü?", reply: "Hayır sadece ılık-soğuk akan suda tuttum." }
+          { type: "loc", label: "Konumu sor", text: "Nerede düştü?", reply: "Sahil Yolu iskele karşısı." },
+          { type: "status", label: "Bilinç sor", text: "Tepki veriyor mu?", reply: "Çok zayıf yanıt veriyor." },
+          { type: "need", label: "Kusma sor", text: "Kusma var mı?", reply: "Henüz yok." }
         ],
-        feedback: "Çocuklarda geniş haşlanma yanıkları acil tıbbi müdahale gerektirir; Ambulans doğru seçimdir."
-      },
-      {
-        id: "TRV-08",
-        category: "Yaralanma ve Travma",
-        title: "Elektrik Çarpması İhbarı",
-        priority: "Kırmızı",
-        units: ["Ambulans", "İtfaiye"],
-        isFalseCall: false,
-        opening: "Tamirat yaparken prizden elektrik çarptı, arkadaşım yere düştü, duvardan hafif yanık kokusu geliyor!",
+        feedback: "Kafa travması ve bilinç dalgalanması Ambulans gerektirir." },
+      { id: "VAK-26", category: "Yaralanma ve Travma", title: "Elektrik Çarpması", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "İtfaiye"], isFalseCall: false,
+        opening: "Prizde akıma kapıldı, yanık kokusu var, lan şartel nerede!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam adresiniz nedir?", reply: "Yıldırım Mahallesi, Cumhuriyet Caddesi No:44." },
-          { type: "status", label: "Güvenlik ve bilinç sor", text: "Ana şarteli kapattınız mı, kişinin bilinci açık mı?", reply: "Şarteli kapattım, kişi nefes alıyor ama çok sarsıldı." },
-          { type: "need", label: "Yangın riski sor", text: "Priz veya panoda duman/kıvılcım var mı?", reply: "Evet yanık kokusu var, kıvılcım çıktı." }
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Akpınar Mah. 12. Sok. No:3." },
+          { type: "status", label: "Nefes sor", text: "Nefes alıyor mu?", reply: "Zor da olsa alıyor." },
+          { type: "need", label: "Enerji sor", text: "Ana sigorta kapalı mı?", reply: "Kapattık ama koku sürüyor." }
         ],
-        feedback: "Elektrik çarpmasında ritim bozukluğu riski için Ambulans, pano/kablo yangını riski için İtfaiye sevk edilir."
-      },
-      {
-        id: "TRV-09",
-        category: "Yaralanma ve Travma",
-        title: "Spor Sahasında Kırık Şüphesi",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Halı sahada topa koşarken arkadaşımın bileği ters döndü, şekil bozukluğu var, basamıyor.",
+        feedback: "Elektrik çarpmasında Ambulans ve İtfaiye uygundur." },
+      { id: "VAK-27", category: "Yaralanma ve Travma", title: "Köpek Isırması", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Sokak köpeği baldırından ısırdı, sikti bacağımı kanıyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi halı saha, tam konumu nedir?", reply: "Vadi Spor Kompleksi, 2 numaralı saha." },
-          { type: "status", label: "Durumunu sor", text: "Ayağında uyuşma veya soğukluk var mı?", reply: "Çok ağrıyor ama parmaklarını hissediyor." },
-          { type: "need", label: "İlk yardım sor", text: "Bacağını düzeltmeye çalıştınız mı?", reply: "Hayır olduğu pozisyonda bıraktık, etrafına havlu koyduk." }
+          { type: "loc", label: "Konumu sor", text: "Hangi sokak?", reply: "Çaydaçıra Mah. park yanı." },
+          { type: "status", label: "Kanama sor", text: "Kanama azaldı mı?", reply: "Hafifledi, yara açık." },
+          { type: "need", label: "Hayvan sor", text: "Köpek hala orada mı?", reply: "Uzaklaştı." }
         ],
-        feedback: "Şekil bozukluğu olan kırık/çıkık şüphesinde eklem sabit tutulmalı ve Ambulans çağrılmalıdır."
-      },
-      {
-        id: "TRV-10",
-        category: "Yaralanma ve Travma",
-        title: "Baş Travması (İnşaattan Malzeme Düşmesi)",
-        priority: "Kırmızı",
-        units: ["Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Bina önünden geçerken yukarıdan küçük bir sıva parçası bir yayanın başına düştü!",
+        feedback: "Isırık yaralarında Ambulans değerlendirmesi gerekir." },
+      { id: "VAK-28", category: "Yaralanma ve Travma", title: "Halı Sahada Bilek Burkulması", priority: "Yeşil", tension: "Sakin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Maçta bileğim döndü, basamıyorum ve şişti.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi cadde ve bina numarası?", reply: "Fevzi Çakmak Caddesi No:27 önü." },
-          { type: "status", label: "Bilinç durumunu sor", text: "Bilinci açık mı, kusma veya çift görme var mı?", reply: "Gözleri açık ama çok sersemledi, başım dönüyor diyor." },
-          { type: "need", label: "Çevre riskini sor", text: "Yukarıdan parça düşme tehlikesi sürüyor mu?", reply: "Evet cephede gevşek parçalar var, şerit çekilmeli." }
+          { type: "loc", label: "Konumu sor", text: "Hangi tesis?", reply: "Merkez Halı Saha Tesisleri." },
+          { type: "status", label: "Başka ağrı", text: "Başka travma var mı?", reply: "Yok, sadece bilek." },
+          { type: "need", label: "Ulaşım", text: "Tek başına mısınız?", reply: "Evet, aracım yok." }
         ],
-        feedback: "Baş travması için Ambulans, tehlikeli bina çevresi ve tutanak için Polis gönderilmelidir."
-      },
-      {
-        id: "TRV-11",
-        category: "Yaralanma ve Travma",
-        title: "Evcil Hayvan Isırması (Büyük Köpek)",
-        priority: "Sarı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Sokakta yürürken başıboş bir köpek bacağımdan ısırdı, yırtık var ve zonkluyor.",
+        feedback: "Basamama ve şişlikte Ambulans sevk edilebilir." },
+      { id: "VAK-29", category: "Yaralanma ve Travma", title: "Ayak Tabanında Cam Kesiği", priority: "Sarı", tension: "Gergin", units: ["Ambulans"], isFalseCall: false,
+        opening: "Kırık bardağa bastım, tabanımda derin kesik var amına koyayım.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Şu an neredesiniz?", reply: "Dereboyu Caddesi, marketin önündeyim." },
-          { type: "status", label: "Yara durumunu sor", text: "Yarayı sabunlu suyla yıkadınız mı, durumunuz nasıl?", reply: "Market çalışanı su getirdi, yıkıyorum ama çok ağrıyor." },
-          { type: "need", label: "Risk bilgisini sor", text: "Köpek hala orada mı, başkalarına saldırıyor mu?", reply: "Hayır sokaktan uzaklaşıp gitti." }
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Kültür Mah. 8. Sok. No:17." },
+          { type: "status", label: "Kanama sor", text: "Kanama kontrol altında mı?", reply: "Havluyla biraz azaldı." },
+          { type: "need", label: "Yabancı cisim", text: "Cam parçası kalmış mı?", reply: "Dokunamıyorum." }
         ],
-        feedback: "Hayvan ısırıklarında enfeksiyon ve kuduz profilaksisi değerlendirmesi için Ambulans/sağlık kuruluşu müdahalesi gerekir."
-      },
+        feedback: "Cam şüphesi olan derin keside Ambulans gerekir." },
+      { id: "VAK-30", category: "Yaralanma ve Travma", title: "Çarpıp Kaçan Araç Yaralanması", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "Polis"], isFalseCall: false,
+        opening: "Yaya geçidinde araba çarptı kaçtı orospu çocuğu, adam yerde inliyor!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Hangi cadde?", reply: "Cumhuriyet Cad. PTT önü." },
+          { type: "status", label: "Bilinç sor", text: "Bilinci açık mı?", reply: "Açık ama bacağı tutmuyor." },
+          { type: "need", label: "Plaka/yön", text: "Araç hangi yöne gitti?", reply: "Batı yönüne kaçtı." }
+        ],
+        feedback: "Vur-kaç yaralanmasında Ambulans ve Polis sevk edilir." },
+      { id: "VAK-31", category: "Yaralanma ve Travma", title: "İspirto / Kolonya Alevi Yanığı", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "İtfaiye"], isFalseCall: false,
+        opening: "Mangala kolonya dökerken parladı, kolu yandı siktir!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Bağlar Mah. 9. Sok. bahçe." },
+          { type: "status", label: "Yanık sor", text: "Kıyafet yanığı var mı?", reply: "Söndürdük, kolu su topladı." },
+          { type: "need", label: "Köz riski", text: "Mangal söndü mü?", reply: "Su döktük." }
+        ],
+        feedback: "Yanık tedavisinde Ambulans, kalan risk için İtfaiye uygundur." },
 
-      // --- 3. BOĞULMA VE KURTARMA (9) ---
-      {
-        id: "RES-01",
-        category: "Boğulma ve Kurtarma",
-        title: "Suda Boğulma Tehlikesi (Kıyı/İskele)",
-        priority: "Kırmızı",
-        units: ["Ambulans", "İtfaiye"],
-        isFalseCall: false,
-        opening: "Alo 112! Göl kıyısında bir kişi suya düştü, çırpınıyor, akıntı uzağa sürüklüyor!",
+      // 3. BOĞULMA VE KURTARMA (11)
+      { id: "VAK-32", category: "Boğulma ve Kurtarma", title: "Asansörde Mahsur Kalma", priority: "Sarı", tension: "Kriz", units: ["İtfaiye"], isFalseCall: false,
+        opening: "Elektrik gitti, 3. katta asansörde kaldık, lan havasız kaldık!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi göl/sahil ve en yakın belirgin nokta nedir?", reply: "Hazar Gölü kenarı, mavi iskelelerin hemen yanı." },
-          { type: "status", label: "Kişi durumunu sor", text: "Şu an su üstünde mi, yanında yüzme bilen biri var mı?", reply: "Kıyıya 15 metre açıkta, biri simit atmaya çalışıyor." },
-          { type: "need", label: "Müdahale riski sor", text: "Su derin mi, tekne veya kurtarma ekipmanı var mı?", reply: "Burası aniden derinleşiyor, kurtarma ekibi lazım." }
+          { type: "loc", label: "Konumu sor", text: "Bina adresi?", reply: "Yenişehir Mah. Defne Apt." },
+          { type: "status", label: "Kişi sayısı", text: "Baygınlık var mı?", reply: "2 kişiyiz, bilincimiz açık." },
+          { type: "need", label: "Buton", text: "Acil butonu çalışıyor mu?", reply: "Hayır." }
         ],
-        feedback: "Aktif suda boğulma tehlikesinde hem su altı/üstü kurtarma (İtfaiye) hem de çıkarıldıktan sonra acil yaşam desteği (Ambulans) sevk edilir."
-      },
-      {
-        id: "RES-02",
-        category: "Boğulma ve Kurtarma",
-        title: "Sudan Çıkarılmış Kişi (Nefes Zorluğu)",
-        priority: "Kırmızı",
-        units: ["Ambulans"],
-        isFalseCall: false,
-        opening: "Havuzdan bir çocuğu çıkardık, çok su yutmuş, sürekli öksürüyor ve nefes almakta zorlanıyor!",
+        feedback: "Asansör kurtarma İtfaiye sorumluluğundadır." },
+      { id: "VAK-33", category: "Boğulma ve Kurtarma", title: "Havuzda Boğulma Tehlikesi", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "İtfaiye"], isFalseCall: false,
+        opening: "Çocuğu sudan çıkardık, tepki vermiyor! Allah'ım sikeceğim böyle şansı çabuk gelin!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi site veya havuzdasınız?", reply: "Yeşil Vadi Sitesi, açık yüzme havuzu başı." },
-          { type: "status", label: "Bilinç ve solunum sor", text: "Bilinci açık mı, ağlıyor mu?", reply: "Bilinci açık ama çok korkmuş, öksürürken hırıltı geliyor." },
-          { type: "need", label: "Güvenlik durumunu sor", text: "Çocuk tamamen sudan çıkarıldı mı?", reply: "Evet şezlonga aldık, havluyla sardık, yan yatırıyoruz." }
+          { type: "loc", label: "Konumu sor", text: "Hangi tesis?", reply: "Vadi Sitesi olimpik havuzu." },
+          { type: "status", label: "Nefes sor", text: "Göğsü kalkıyor mu?", reply: "Çok zayıf nefes alıyor, dudakları mor." },
+          { type: "need", label: "Süre sor", text: "Su altında ne kadar kaldı?", reply: "1-2 dakika." }
         ],
-        feedback: "Kişi sudan çıkarılmış olsa da ikincil boğulma ve akciğer ödemi riski vardır; Kırmızı Kod Ambulans şarttır."
-      },
-      {
-        id: "RES-03",
-        category: "Boğulma ve Kurtarma",
-        title: "Asansörde Mahsur Kalma (Nefes Darlığı)",
-        priority: "Sarı",
-        units: ["İtfaiye", "Ambulans"],
-        isFalseCall: false,
-        opening: "Apartman asansörü 3. katta takılı kaldı! İçeride yaşlı bir komşumuz var, panik yaptı nefes alamıyorum diyor!",
+        feedback: "Boğulmada Ambulans ve İtfaiye gerekir." },
+      { id: "VAK-34", category: "Boğulma ve Kurtarma", title: "Kuyuya Düşme", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Ambulans"], isFalseCall: false,
+        opening: "Bahçedeki açık kuyuya biri düştü amına koyayım, sesi geliyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Apartmanın tam adresi nedir?", reply: "Güneş Mahallesi, Umut Sokak No:16." },
-          { type: "status", label: "İçeridekinin durumunu sor", text: "İçerideki kişiyle konuşabiliyor musunuz?", reply: "Evet sesimizi duyuyor ama panik atak geçiriyor gibi." },
-          { type: "need", label: "Teknik durum sor", text: "Elektrikler kesik mi, bakım firması arandı mı?", reply: "Elektrik var ama kapı açılmıyor, teknik servis çok geç gelecekmiş." }
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Bağlar Köyü yolu üzeri." },
+          { type: "status", label: "Derinlik", text: "Ne kadar derin?", reply: "Yaklaşık 5 metre, yaralıymış." },
+          { type: "need", label: "Güvenlik", text: "Kimse aşağı inmesin.", reply: "Tamam, bekliyoruz." }
         ],
-        feedback: "Kapı açma/kurtarma için İtfaiye, içeride panik/nefes darlığı yaşayan yaşlı kişi için Ambulans birlikte sevk edilmelidir."
-      },
-      {
-        id: "RES-04",
-        category: "Boğulma ve Kurtarma",
-        title: "Açık Kuyuya Düşme İhbarı",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Ambulans"],
-        isFalseCall: false,
-        opening: "Boş arazide üstü açık bir su kuyusuna bir kişi düştü, aşağıdan yardım sesi geliyor!",
+        feedback: "Kuyu kurtarmada İtfaiye ve Ambulans sevk edilir." },
+      { id: "VAK-35", category: "Boğulma ve Kurtarma", title: "Yemek Tıkanması (Heimlich)", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans"], isFalseCall: false,
+        opening: "Restoranda boğazına et kaçtı, morarıyor siktir gelin!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Arazinin konumu, en yakın cadde veya köy nedir?", reply: "Ova Yolu 2. kilometre, eski fabrikanın arka tarafı." },
-          { type: "status", label: "Kişi durumunu sor", text: "Size cevap veriyor mu, derinlik ne kadar?", reply: "Evet bacağım ağrıyor diyor, yaklaşık 4-5 metre derinlikte." },
-          { type: "need", label: "Ortam riski sor", text: "Kuyunun içinde su veya gaz kokusu var mı?", reply: "Kuru kuyu ama kenarındaki toprak kaygan." }
+          { type: "loc", label: "Konumu sor", text: "Mekan adı ve adresi?", reply: "İzzet Paşa Cad. Köşe Lokantası." },
+          { type: "status", label: "Ses sor", text: "Konuşabiliyor mu?", reply: "Hayır, elleri boğazında." },
+          { type: "need", label: "Manevra", text: "Manevra yapılıyor mu?", reply: "Evet, garson deniyor." }
         ],
-        feedback: "Kuyu kurtarmalarında özel halat/ekipman için İtfaiye, yaralı için Ambulans mutlaka birlikte gönderilmelidir."
-      },
-      {
-        id: "RES-05",
-        category: "Boğulma ve Kurtarma",
-        title: "Trafik Kazasında Araç İçinde Sıkışma",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Çevre yolunda otomobil bariyere çarptı! Sürücü içeride sıkıştı, kapı açılmıyor!",
+        feedback: "Hava yolu tıkanıklığında Kırmızı Kod Ambulans gerekir." },
+      { id: "VAK-36", category: "Boğulma ve Kurtarma", title: "Kilitli Kapı Ardında Yaşlı", priority: "Sarı", tension: "Gergin", units: ["İtfaiye", "Ambulans", "Polis"], isFalseCall: false,
+        opening: "Komşudan inleme geliyor, kapı kilitli, açılmıyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Çevre yolunun hangi kilometresi veya kavşağı?", reply: "Doğu Çevre Yolu, tünel çıkışından 300 metre sonra." },
-          { type: "status", label: "Yaralı durumunu sor", text: "Sürücü bilinci açık mı, konuşabiliyor mu?", reply: "İnliyor, bilinci yarı açık, bacakları sıkışmış." },
-          { type: "need", label: "Yangın/trafik riski sor", text: "Motor kısmından duman çıkıyor mu?", reply: "Hafif buhar var ve yol iki şeritten kapalı." }
+          { type: "loc", label: "Konumu sor", text: "Adres ve daire?", reply: "Rızaiye Mah. Çiçek Apt. Daire:4." },
+          { type: "status", label: "Ses sor", text: "Cevap veriyor mu?", reply: "Sadece zayıf ses var." },
+          { type: "need", label: "Anahtar", text: "Yöneticide anahtar var mı?", reply: "Yok." }
         ],
-        feedback: "Sıkışmalı trafik kazaları tam koordinasyon ister: Kurtarma için İtfaiye, sağlık için Ambulans, yol güvenliği için Polis."
-      },
-      {
-        id: "RES-06",
-        category: "Boğulma ve Kurtarma",
-        title: "Küçük Çocuğun Balkonda Kilitli Kalması",
-        priority: "Sarı",
-        units: ["İtfaiye"],
-        isFalseCall: false,
-        opening: "Çöpü atmaya çıktım, 4 yaşındaki kızım içeriden kapıyı kilitledi ve balkondan dışarı sarkıyor!",
+        feedback: "Kapı açma, sağlık ve tutanak için üç ekip uygundur." },
+      { id: "VAK-37", category: "Boğulma ve Kurtarma", title: "Kayalıkta Mahsur Kalma", priority: "Sarı", tension: "Gergin", units: ["İtfaiye"], isFalseCall: false,
+        opening: "Kayalıklardan aşağı inemedik, karanlık çöktü sikeyim.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Adresiniz ve daireniz kaçıncı katta?", reply: "Barış Mahallesi, 12. Sokak No:3 Kat:2." },
-          { type: "status", label: "Güvenlik durumunu sor", text: "Çocukla konuşup sakinleştirebiliyor musunuz?", reply: "Evet aşağıdan konuşuyorum ama ağlıyor." },
-          { type: "need", label: "Risk durumu sor", text: "Balkon korkulukları güvenli mi, yedek anahtar var mı?", reply: "Korkuluklar biraz alçak, yedek anahtar içeride kaldı." }
+          { type: "loc", label: "Konumu sor", text: "Hangi kıyı?", reply: "Hazar Gölü güney kayalıkları." },
+          { type: "status", label: "Yaralı sor", text: "Yaralanan var mı?", reply: "Yok, iyiyiz." },
+          { type: "need", label: "Işık sor", text: "Feneriniz var mı?", reply: "Telefon ışığı az." }
         ],
-        feedback: "Kapı açma ve yüksekte güvenlik riski taşıyan mahsur kalma durumunda İtfaiye sevk edilmelidir."
-      },
-      {
-        id: "RES-07",
-        category: "Boğulma ve Kurtarma",
-        title: "Ormanda Kaybolan Doğa Yürüyüşçüsü",
-        priority: "Sarı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Arkadaşlarımdan ayrıldım, hava kararmak üzere, patikayı kaybettim, telefonumun şarjı az!",
+        feedback: "Arazi/kayalık kurtarma İtfaiye görevidir." },
+      { id: "VAK-38", category: "Boğulma ve Kurtarma", title: "Çatıda Mahsur Kedi", priority: "Yeşil", tension: "Sakin", units: ["İtfaiye"], isFalseCall: false,
+        opening: "Kedimiz 3 gündür karşı çatıda inemiyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "En son hangi tabelayı veya su kaynağını gördünüz?", reply: "Çamlık Mesire Alanı üstündeki eski gözetleme kulesinin 1 km kuzeyindeyim." },
-          { type: "status", label: "Durumunuzu sor", text: "Bir yaralanmanız veya sağlık sorununuz var mı?", reply: "Yaralı değilim ama hava soğudu, yoruldum." },
-          { type: "need", label: "Ekipman bilgisini sor", text: "Şarjınız ne kadar, yerinizden hareket etmeden bekleyebilir misiniz?", reply: "Yüzde 12 şarjım var, yüksek bir taşın üstünde bekliyorum." }
+          { type: "loc", label: "Konumu sor", text: "Bina adresi?", reply: "Sürsürü Mah. 5. Sok. No:12." },
+          { type: "status", label: "Yara sor", text: "Yaralı görünüyor mu?", reply: "Hayır, miyavlıyor." },
+          { type: "need", label: "Erişim", text: "Kaç katlı?", reply: "4 katlı." }
         ],
-        feedback: "Kayıp doğa yürüyüşçüsü aramalarında koordineli arama-kurtarma (İtfaiye) ve güvenlik/kayıp takibi (Polis) gerekir."
-      },
-      {
-        id: "RES-08",
-        category: "Boğulma ve Kurtarma",
-        title: "İstinat Duvarı / Toprak Göçüğü İhbarı",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Yağmurdan sonra inşaat yanındaki toprak çöktü, park halindeki bir araca ve işçilere doğru kaydı!",
+        feedback: "Yüksekte hayvan kurtarma İtfaiye birimine yönlendirilir." },
+      { id: "VAK-39", category: "Boğulma ve Kurtarma", title: "Nehirde Akıntıya Kapılma", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Ambulans"], isFalseCall: false,
+        opening: "Genci akıntı sürükledi, ağaç dalına tutunuyor amına koyayım!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Olayın tam adresi nedir?", reply: "Yamaç Sokak, No:40'ın yanındaki temel kazısı." },
-          { type: "status", label: "Can kaybı/yaralı sor", text: "Göçük altında kalan kimse var mı?", reply: "Bir işçi dizine kadar toprağa sıkıştı, diğerleri kaçtı." },
-          { type: "need", label: "Çevre riski sor", text: "Üstteki binada çatlak veya çökme riski var mı?", reply: "Evet bina bahçesi çatladı, herkesi uzaklaştırdık." }
+          { type: "loc", label: "Konumu sor", text: "Köprüye uzaklığı?", reply: "Doğu Köprüsü 200m aşağısı." },
+          { type: "status", label: "Güç sor", text: "Hala tutunuyor mu?", reply: "Evet ama yoruldu." },
+          { type: "need", label: "Akıntı sor", text: "Su çok hızlı mı?", reply: "Evet." }
         ],
-        feedback: "Göçük vakalarında arama-kurtarma (İtfaiye), yaralı müdahalesi (Ambulans) ve tahliye güvenliği (Polis) birlikte gönderilmelidir."
-      },
-      {
-        id: "RES-09",
-        category: "Boğulma ve Kurtarma",
-        title: "Gölette Mahsur Kalan Vatandaş",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Ambulans"],
-        isFalseCall: false,
-        opening: "Gölet ortasındaki küçük adacığa yürüyen gençler su yükselince geri dönemedi, üşüyorlar!",
+        feedback: "Su kurtarmada İtfaiye ve Ambulans gerekir." },
+      { id: "VAK-40", category: "Boğulma ve Kurtarma", title: "Parmakta Yüzük Sıkışması", priority: "Yeşil", tension: "Gergin", units: ["İtfaiye"], isFalseCall: false,
+        opening: "Yüzük parmağımı sıktı, şişti ve morardı siktir.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Göletin hangi yakasında bulunuyorlar?", reply: "Kuzey mesire girişi, köprüden 400 metre ilerisi." },
-          { type: "status", label: "Durumlarını sor", text: "Kaç kişiler, suya düşen oldu mu?", reply: "2 kişiler, ıslak değiller ama su akıntılı ve soğuk." },
-          { type: "need", label: "Erişim bilgisini sor", text: "Kıyıdan araçla yaklaşılabilir mi?", reply: "Evet toprak yol göletin kenarına kadar iniyor." }
+          { type: "loc", label: "Konumu sor", text: "Nerdesiniz?", reply: "Merkez Sağlık Ocağı yanı." },
+          { type: "status", label: "Dolaşım", text: "Parmak soğuk mu?", reply: "Evet, uyuşukluk var." },
+          { type: "need", label: "Deneme", text: "Sabun denediniz mi?", reply: "Çıkmadı." }
         ],
-        feedback: "Suda mahsur kalma için botlu/halatlı kurtarma (İtfaiye) ve hipotermi riski için Ambulans yönlendirilir."
-      },
+        feedback: "Metal kesme gerektiren sıkışmalarda İtfaiye gerekir." },
+      { id: "VAK-41", category: "Boğulma ve Kurtarma", title: "Balkon Korkuluğunda Çocuk", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Polis"], isFalseCall: false,
+        opening: "Çocuk korkulukların arasına başını sıkıştırdı, ağlıyor amına koyayım!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adres ve kat?", reply: "Ataşehir 2. Sok. No:7 Kat:2." },
+          { type: "status", label: "Nefes sor", text: "Nefes alabiliyor mu?", reply: "Alıyor, alttan destekliyoruz." },
+          { type: "need", label: "Müdahale", text: "Zorlamayın.", reply: "Tamam." }
+        ],
+        feedback: "Sıkışma kurtarmada İtfaiye ve güvenlik için Polis gerekir." },
+      { id: "VAK-42", category: "Boğulma ve Kurtarma", title: "Kanalizasyon Kapağına Düşme", priority: "Sarı", tension: "Kriz", units: ["İtfaiye", "Ambulans"], isFalseCall: false,
+        opening: "Açık mazgala düştü, bacağı incindi siktiğimin kapağı.",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Sokak adı?", reply: "Sanayi Mah. 3. Cadde." },
+          { type: "status", label: "Bilinç sor", text: "Konuşabiliyor mu?", reply: "Evet, çıkaramıyoruz." },
+          { type: "need", label: "Gaz riski", text: "Koku yoğun mu?", reply: "Biraz var." }
+        ],
+        feedback: "Mazgal kurtarmada İtfaiye ve Ambulans sevk edilir." },
 
-      // --- 4. YANGIN VE DOĞAL AFET (10) ---
-      {
-        id: "FIR-01",
-        category: "Yangın ve Doğal Afet",
-        title: "Konut / Mutfak Yangını",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Ambulans", "Polis"],
-        isFalseCall: false,
-        opening: "Alo 112! Karşı binanın 3. katındaki mutfaktan yoğun siyah duman ve alevler çıkıyor!",
+      // 4. YANGIN VE DOĞAL AFET (11)
+      { id: "VAK-43", category: "Yangın ve Doğal Afet", title: "Daire Yangını", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Ambulans", "Polis"], isFalseCall: false,
+        opening: "Üst kat alev aldı, her yer simsiyah duman! İçeride yaşlı teyze var amına koyayım!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Binanın açık adresi ve sokak adı nedir?", reply: "Lale Caddesi, Kardelen Apartmanı No:15 Kat:3." },
-          { type: "status", label: "İçerideki durum sor", text: "Dairede veya binada mahsur kalan var mı?", reply: "Komşular dışarı çıkıyor ama 3. kattan ses geliyor." },
-          { type: "need", label: "Yayılma riski sor", text: "Alevler üst kata sıçradı mı?", reply: "Henüz pencereye yeni ulaştı, rüzgar var." }
+          { type: "loc", label: "Konumu sor", text: "Adres ve kat?", reply: "Hilalkent 6. Sok. No:28 Kat:4." },
+          { type: "status", label: "İçeride kalan", text: "Kimse var mı?", reply: "Yaşlı teyze olabilir, kapı açılmıyor." },
+          { type: "need", label: "Tahliye", text: "Bina boşalıyor mu?", reply: "Evet, merdivenden iniyorlar." }
         ],
-        feedback: "Konut yangınlarında söndürme/kurtarma (İtfaiye), duman etkilenmesi (Ambulans) ve çevre güvenliği (Polis) sevk edilmelidir."
-      },
-      {
-        id: "FIR-02",
-        category: "Yangın ve Doğal Afet",
-        title: "Otomobil Yangını (Park Hali)",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Sokağımızda park halindeki bir arabanın motor kısmından alevler yükselmeye başladı!",
+        feedback: "Bina yangınında İtfaiye, Ambulans ve Polis gerekir." },
+      { id: "VAK-44", category: "Yangın ve Doğal Afet", title: "Apartman Girişinde Gaz Sızıntısı", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Polis"], isFalseCall: false,
+        opening: "Girişte yoğun doğalgaz kokusu var, sakın çakmak çakmayın siktir!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam sokak ve bina numarası?", reply: "Mevlana Sokak, 19 numaranın önü." },
-          { type: "status", label: "İçerideki durum sor", text: "Araç içinde kimse var mı?", reply: "Hayır araç boş, sürücüsü yok." },
-          { type: "need", label: "Yayılma riski sor", text: "Yakında başka araç veya bina var mı?", reply: "Hemen yanında iki araba daha park halinde!" }
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Ataşehir 9. Sok. No:4." },
+          { type: "status", label: "Tahliye", text: "Dışarı çıktınız mı?", reply: "Evet, bahçedeyiz." },
+          { type: "need", label: "Vana", text: "Ana vana kapalı mı?", reply: "Ulaşamadık." }
         ],
-        feedback: "Araç yangınında söndürme için İtfaiye ve çevre/güvenlik için Polis yönlendirilmelidir."
-      },
-      {
-        id: "FIR-03",
-        category: "Yangın ve Doğal Afet",
-        title: "Ormanlık Alan / Ot Yangını",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Piknik alanı üstündeki kuru otlar tutuştu, rüzgarla ormana doğru büyüyor!",
+        feedback: "Gaz sızıntısında İtfaiye ve tahliye güvenliği için Polis gerekir." },
+      { id: "VAK-45", category: "Yangın ve Doğal Afet", title: "Araç Yangını", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Polis"], isFalseCall: false,
+        opening: "Araba orta şeritte alev aldı, trafik kilitlendi herkes birbirine sövüyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi tepe veya köy yolundasınız?", reply: "Çamlıtepe sırtları, seyir terasının doğusu." },
-          { type: "status", label: "Büyüklük bilgisini sor", text: "Alevler ağaçlara ulaştı mı, yaralı var mı?", reply: "Yaralı yok ama yaklaşık 1 dönümlük alan yanıyor." },
-          { type: "need", label: "Erişim bilgisini sor", text: "İtfaiye aracının girebileceği yol var mı?", reply: "Evet orman yolu açık." }
+          { type: "loc", label: "Konumu sor", text: "Cadde?", reply: "Çevre Yolu Doğu çıkışı, üst geçit altı." },
+          { type: "status", label: "İçeride kimse", text: "Araç boş mu?", reply: "Evet, sürücü fırlayıp kaçtı." },
+          { type: "need", label: "Yakınlık", text: "Yakında yakıt veya başka araç var mı?", reply: "Sağda LPG'li araba var, patlarsa sıçtık!" }
         ],
-        feedback: "Orman/ot yangınlarında hızlı söndürme için İtfaiye ve alan güvenliği/tahliye için Polis gönderilir."
-      },
-      {
-        id: "FIR-04",
-        category: "Yangın ve Doğal Afet",
-        title: "Elektrik Panosu Yangını",
-        priority: "Kırmızı",
-        units: ["İtfaiye"],
-        isFalseCall: false,
-        opening: "Apartman girişindeki elektrik panosundan patlama sesi geldi, kıvılcım ve duman çıkıyor!",
+        feedback: "Araç yangınında İtfaiye ve Polis sevk edilir." },
+      { id: "VAK-46", category: "Yangın ve Doğal Afet", title: "Kuru Ot / Orman Yangını", priority: "Kırmızı", tension: "Gergin", units: ["İtfaiye"], isFalseCall: false,
+        opening: "Tepe yamacında otlar tutuştu, rüzgarla yayılıyor amına koyayım.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Apartman adresiniz nedir?", reply: "Yüksel Mahallesi, Tuna Sokak No:8." },
-          { type: "status", label: "İnsan durumu sor", text: "Dumandan etkilenen veya yaralanan var mı?", reply: "Hayır herkes kendi dairesinde camları açtı, yaralı yok." },
-          { type: "need", label: "Risk durumu sor", text: "Su dökmeye çalışan oldu mu?", reply: "Hayır dokunmadık, elektrikler tamamen kesildi." }
+          { type: "loc", label: "Konumu sor", text: "Mevki?", reply: "Cip Mesire üst sırtları." },
+          { type: "status", label: "Yerleşim", text: "Evlere yakın mı?", reply: "300 metre kadar var." },
+          { type: "need", label: "Rüzgar", text: "Hangi yöne?", reply: "Doğuya." }
         ],
-        feedback: "Elektrik panosu yangınlarına kesinlikle su dökülmemeli, özel söndürücü ekipmanlı İtfaiye sevk edilmelidir."
-      },
-      {
-        id: "FIR-05",
-        category: "Yangın ve Doğal Afet",
-        title: "Doğalgaz Kaçağı İhbarı",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Bina merdivenlerinde çok ağır doğalgaz kokusu var, herkes endişeli!",
+        feedback: "Orman/açık alan yangınlarında İtfaiye sevk edilir." },
+      { id: "VAK-47", category: "Yangın ve Doğal Afet", title: "Trafo Kıvılcımı", priority: "Kırmızı", tension: "Gergin", units: ["İtfaiye", "Polis"], isFalseCall: false,
+        opening: "Sokak trafosundan patlama sesi ve kıvılcım çıktı.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam adresiniz nedir?", reply: "Kızılay Caddesi, 102 numaralı apartman." },
-          { type: "status", label: "Durum bilgisini sor", text: "Koku nedeniyle başı dönen veya fenalaşan var mı?", reply: "Şu an fenalaşan yok, pencereleri açıp dışarı çıkıyoruz." },
-          { type: "need", label: "Güvenlik önlemi sor", text: "Dairelerde elektrik düğmelerine veya çakmağa dokunuldu mu?", reply: "Hayır ana vanayı kapatıp tüm binayı uyardık." }
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Sanayi Cad. No:71." },
+          { type: "status", label: "Yaralı", text: "Yakında kimse var mı?", reply: "Uzaklaştırdık, yaralı yok." },
+          { type: "need", label: "Kalabalık", text: "Meraklılar var mı?", reply: "Evet, polis lazım." }
         ],
-        feedback: "Doğalgaz kaçağında patlama riski vardır; güvenlik/tahliye için Polis ve müdahale için İtfaiye sevk edilir."
-      },
-      {
-        id: "FIR-06",
-        category: "Yangın ve Doğal Afet",
-        title: "Soba Bacası Yangını",
-        priority: "Sarı",
-        units: ["İtfaiye"],
-        isFalseCall: false,
-        opening: "Çatıdaki bacadan kıvılcımlar ve yoğun kurum dumanı çıkıyor, sobayı yeni yakmıştık.",
+        feedback: "Elektrik/trafo yangınında İtfaiye ve Polis gerekir." },
+      { id: "VAK-48", category: "Yangın ve Doğal Afet", title: "Deprem Sonrası Göçük Şüphesi", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Ambulans", "Polis"], isFalseCall: false,
+        opening: "Sarsıntıdan sonra eski duvar çöktü, toz bulutu var siktir!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Evinizin açık adresi nedir?", reply: "Harput Mahallesi, Kale Yolu No:6." },
-          { type: "status", label: "Durumunu sor", text: "Evin içi duman doldu mu, etkilenen var mı?", reply: "Evin içi temiz, sadece bacadan alev görünüyor." },
-          { type: "need", label: "Çatı riskini sor", text: "Çatı ahşap mı, bitişik bina var mı?", reply: "Çatı ahşap olduğu için sıçramasından korkuyoruz." }
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Eski Çarşı 14. Sok. No:2." },
+          { type: "status", label: "Kayıp", text: "Altında kalan var mı?", reply: "Komşular içeride diyor." },
+          { type: "need", label: "Bina", text: "Ayakta mı?", reply: "Ağır hasarlı." }
         ],
-        feedback: "Çatıya sıçrama riski olan baca yangınlarında İtfaiye ekibi müdahale etmelidir."
-      },
-      {
-        id: "FIR-07",
-        category: "Yangın ve Doğal Afet",
-        title: "Bodrum Katta Su Baskını",
-        priority: "Sarı",
-        units: ["İtfaiye"],
-        isFalseCall: false,
-        opening: "Şiddetli yağmur nedeniyle bodrum katımızı diz boyu su bastı, eşyalar yüzüyor!",
+        feedback: "Göçükte İtfaiye, Ambulans ve Polis birlikte sevk edilir." },
+      { id: "VAK-49", category: "Yangın ve Doğal Afet", title: "Bodrum Su Baskını", priority: "Sarı", tension: "Gergin", units: ["İtfaiye"], isFalseCall: false,
+        opening: "Yağmur sonrası bodrumu su bastı, diz boyunu geçti amına koyayım.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Açık adresinizi alabilir miyim?", reply: "Dere Sokak, No:25 zemin altı kat." },
-          { type: "status", label: "Can güvenliği sor", text: "İçeride mahsur kalan veya etkilenen biri var mı?", reply: "Hayır üst kata çıktık, kimse yaralanmadı." },
-          { type: "need", label: "Elektrik riski sor", text: "Elektrik prizleri suyun altında kaldı mı?", reply: "Evet, ana şarteli güvenlik için kapattık." }
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Kızılay 1. Sok. No:18." },
+          { type: "status", label: "Mahsur", text: "İçeride kimse var mı?", reply: "Hayır, boş." },
+          { type: "need", label: "Elektrik", text: "Şalter kapalı mı?", reply: "Kapattık." }
         ],
-        feedback: "Tahliye ve su çekme işlemi için İtfaiye yönlendirilmelidir."
-      },
-      {
-        id: "FIR-08",
-        category: "Yangın ve Doğal Afet",
-        title: "Fırtınada Yola Ağaç Devrilmesi",
-        priority: "Sarı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Rüzgar çok sert, büyük bir çınar ağacı caddenin ortasına devrildi, arabalar geçemiyor!",
+        feedback: "Su tahliyesi İtfaiye görevidir." },
+      { id: "VAK-50", category: "Yangın ve Doğal Afet", title: "Yola Devrilen Ağaç", priority: "Sarı", tension: "Sakin", units: ["İtfaiye", "Polis"], isFalseCall: false,
+        opening: "Fırtınada ağaç devrildi, iki şerit kapalı.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi cadde ve mevki?", reply: "Park Bulvarı, eski kütüphane önü." },
-          { type: "status", label: "Yaralı durumunu sor", text: "Ağacın altında kalan araç veya yaya var mı?", reply: "Şans eseri kimseye çarpmadı, yaralı yok." },
-          { type: "need", label: "Trafik riskini sor", text: "Karanlıkta araçların çarpması riski var mı?", reply: "Evet sokak lambası da söndü, yol tamamen kapalı." }
+          { type: "loc", label: "Konumu sor", text: "Hangi yol?", reply: "Malatya Yolu 5. km." },
+          { type: "status", label: "Kaza", text: "Çarpan araç var mı?", reply: "Yok." },
+          { type: "need", label: "Tel", text: "Elektrik teli var mı?", reply: "Görünmüyor." }
         ],
-        feedback: "Ağacı kesip kaldırmak için İtfaiye ve trafik güvenliği için Polis sevk edilir."
-      },
-      {
-        id: "FIR-09",
-        category: "Yangın ve Doğal Afet",
-        title: "Deprem Sonrası Bina Hasarı İhbarı",
-        priority: "Kırmızı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Az önceki sarsıntıdan sonra binamızın kolonlarında derin çatlaklar oluştu, dışarı çıktık!",
+        feedback: "Yol açma için İtfaiye, trafik için Polis gerekir." },
+      { id: "VAK-51", category: "Yangın ve Doğal Afet", title: "Baca Yangını", priority: "Sarı", tension: "Sakin", units: ["İtfaiye"], isFalseCall: false,
+        opening: "Sobanın bacasından kıvılcım ve yoğun duman çıkıyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Binanın açık adresi nedir?", reply: "Yenikent Mahallesi, Güven Caddesi No:30." },
-          { type: "status", label: "İçerideki durum sor", text: "Binada kalan veya yaralanan var mı?", reply: "Herkes bahçeye indi, yaralı yok." },
-          { type: "need", label: "Risk durumu sor", text: "Gaz kokusu veya dökülen parça var mı?", reply: "Dış cepheden sıva dökülüyor, yola yakın." }
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Mustafa Paşa 11. Sok. No:9." },
+          { type: "status", label: "Tahliye", text: "Dışarı çıktınız mı?", reply: "Evet, bahçedeyiz." },
+          { type: "need", label: "Çatı", text: "Çatıya sıçrama var mı?", reply: "Henüz yok." }
         ],
-        feedback: "Hasarlı bina güvenliği ve tahliye kordonu için İtfaiye ve Polis yönlendirilir."
-      },
-      {
-        id: "FIR-10",
-        category: "Yangın ve Doğal Afet",
-        title: "Çatıdan Kopan Sac Parçaları",
-        priority: "Sarı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Lodos yüzünden karşı binanın çatısındaki sac levha havalandı, her an sokağa düşebilir!",
+        feedback: "Baca yangınına İtfaiye müdahale eder." },
+      { id: "VAK-52", category: "Yangın ve Doğal Afet", title: "Karbonmonoksit Zehirlenmesi", priority: "Kırmızı", tension: "Kriz", units: ["Ambulans", "İtfaiye"], isFalseCall: false,
+        opening: "Kombi yanında iki kişi baş ağrısıyla yığıldı, siktir gelin!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi sokak ve numara?", reply: "İnönü Caddesi, No:72." },
-          { type: "status", label: "Yaralı durumunu sor", text: "Şimdiye kadar düşüp yaralanan oldu mu?", reply: "Hayır henüz düşmedi, sallanıp duruyor." },
-          { type: "need", label: "Çevre riski sor", text: "Altında yoğun yaya geçişi var mı?", reply: "Evet fırının hemen önü, insanlar geçiyor." }
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Doğukent 3. Sok. No:27." },
+          { type: "status", label: "Nefes", text: "Nefes alıyorlar mı?", reply: "Evet ama çok halsizler." },
+          { type: "need", label: "Havalandırma", text: "Camları açtınız mı?", reply: "Açtık, dışarı çıkardık." }
         ],
-        feedback: "Levhanın sabitlenmesi için İtfaiye ve sokağın emniyete alınması için Polis gerekir."
-      },
+        feedback: "CO zehirlenmesinde Ambulans ve İtfaiye gerekir." },
+      { id: "VAK-53", category: "Yangın ve Doğal Afet", title: "Tüp Kaçağı / Mutfak Parlaması", priority: "Kırmızı", tension: "Kriz", units: ["İtfaiye", "Ambulans"], isFalseCall: false,
+        opening: "Tüpü değiştirirken parladı, amcamın kolu yandı, siktir!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Sürsürü 2. Sok. No:15." },
+          { type: "status", label: "Yanık", text: "Söndü mü?", reply: "Yangın tüpüyle bastırdık." },
+          { type: "need", label: "Tüp", text: "Dışarı çıkarıldı mı?", reply: "Balkonda." }
+        ],
+        feedback: "Tüp parlamasında İtfaiye ve yanık için Ambulans gerekir." },
 
-      // --- 5. ASAYİŞ VE GÜVENLİK (7) ---
-      {
-        id: "POL-01",
-        category: "Asayiş ve Güvenlik",
-        title: "Sahipsiz Şüpheli Paket",
-        priority: "Kırmızı",
-        units: ["Polis"],
-        isFalseCall: false,
-        opening: "Alo 112, otobüs durağının bankının altında 1 saattir kimsenin almadığı siyah bir çanta duruyor.",
+      // 5. ASAYİŞ VE GÜVENLİK (10)
+      { id: "VAK-54", category: "Asayiş ve Güvenlik", title: "Şüpheli Sahipsiz Çanta", priority: "Kırmızı", tension: "Gergin", units: ["Polis"], isFalseCall: false,
+        opening: "Durakta kablolu sırt çantası duruyor, kimse sahip çıkmıyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi cadde ve durak adı?", reply: "Hürriyet Meydanı, Merkez Otobüs Durağı." },
-          { type: "status", label: "Durum bilgisini sor", text: "Çantaya dokunan oldu mu, etrafta kalabalık var mı?", reply: "Kimse dokunmadı ama durak çok kalabalık." },
-          { type: "need", label: "Ek detay sor", text: "Çanta nasıl görünüyor, üzerinde bir yazı/kablo var mı?", reply: "Kapalı spor çantası, sadece sahibi gelmedi." }
+          { type: "loc", label: "Konumu sor", text: "Hangi durak?", reply: "Terminal karşısı." },
+          { type: "status", label: "Kalabalık", text: "Çevrede insan var mı?", reply: "Uzaklaştırıyoruz." },
+          { type: "need", label: "Mesafe", text: "Dokunmayın.", reply: "50 metre gerideyiz." }
         ],
-        feedback: "Şüpheli paket ihbarlarında uzman incelemesi ve çevre emniyeti için Polis sevk edilmelidir."
-      },
-      {
-        id: "POL-02",
-        category: "Asayiş ve Güvenlik",
-        title: "Sokakta Yüksek Sesli Kavga / Tartışma",
-        priority: "Sarı",
-        units: ["Polis"],
-        isFalseCall: false,
-        opening: "Apartmanımızın önünde iki grup bağırışıp tartışıyor, gürültüden uyuyamıyoruz, kavga çıkabilir!",
+        feedback: "Şüpheli paket ihbarında Polis sevk edilir." },
+      { id: "VAK-55", category: "Asayiş ve Güvenlik", title: "Sokak Kavgası ve Yaralanma", priority: "Kırmızı", tension: "Kriz", units: ["Polis", "Ambulans"], isFalseCall: false,
+        opening: "Bırak ulan piç! Siktir git! Sokakta 6 kişi birbirine giriyor, yerde kanlar içinde yatan var!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam sokak ve bina numaranız?", reply: "Yıldız Sokak, No:14'ün önü." },
-          { type: "status", label: "Durum bilgisini sor", text: "Şu an yaralanan veya yere düşen var mı?", reply: "Henüz yaralanma yok ama itişme başladı." },
-          { type: "need", label: "Kişi sayısını sor", text: "Kaç kişiler, araçları var mı?", reply: "Yaklaşık 6-7 kişiler, bir otomobil dörtlüleri yakmış bekliyor." }
+          { type: "loc", label: "Konumu sor", text: "Sokak adı?", reply: "Bankalar Cad. ara sokağı." },
+          { type: "status", label: "Yaralı", text: "Nefes alıyor mu?", reply: "Zor alıyor, başı yarık amına koyayım." },
+          { type: "need", label: "Silah", text: "Bıçak veya silah gördünüz mü?", reply: "Şişe kırığı var, polis şart." }
         ],
-        feedback: "Kamu düzenini bozan ve büyüme riski olan tartışmalara Polis ekibi yönlendirilir."
-      },
-      {
-        id: "POL-03",
-        category: "Asayiş ve Güvenlik",
-        title: "Trafiği Engelleyen Hatalı Park",
-        priority: "Yeşil",
-        units: ["Polis"],
-        isFalseCall: false,
-        opening: "Bir minibüs apartman otoparkının çıkışını tamamen kapatmış, ne ambulans ne bizim araçlarımız çıkabiliyor.",
+        feedback: "Kavga ve yaralanmada Polis ve Ambulans birlikte sevk edilir." },
+      { id: "VAK-56", category: "Asayiş ve Güvenlik", title: "AVM'de Kayıp Çocuk", priority: "Kırmızı", tension: "Kriz", units: ["Polis"], isFalseCall: false,
+        opening: "5 yaşındaki kızım gözden kayboldu, sikeyim 15 dakikadır yok!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Tam adresiniz nedir?", reply: "Selçuk Mahallesi, Orkide Sokak No:9." },
-          { type: "status", label: "Aciliyet sor", text: "Şu an acil bir hasta veya yangın durumu var mı?", reply: "Yok ama işe gitmek için 5 araç bekliyoruz." },
-          { type: "need", label: "Araç bilgisini sor", text: "Aracın üzerinde telefon numarası bırakılmış mı?", reply: "Hayır hiçbir numara yok, korna çaldık gelmedi." }
+          { type: "loc", label: "Konumu sor", text: "Hangi AVM ve kat?", reply: "Merkez AVM zemin kat." },
+          { type: "status", label: "Eşkal", text: "Üzerinde ne var?", reply: "Sarı mont, lacivert pantolon." },
+          { type: "need", label: "Güvenlik", text: "Güvenliğe haber verildi mi?", reply: "Evet, kameralara bakıyorlar." }
         ],
-        feedback: "Hatalı park ve yol engelleme vakalarında trafik polisi / zabıta birimleri (Polis) ilgilenir."
-      },
-      {
-        id: "POL-04",
-        category: "Asayiş ve Güvenlik",
-        title: "İş Yerinde Hırsızlık Şüphesi",
-        priority: "Sarı",
-        units: ["Polis"],
-        isFalseCall: false,
-        opening: "Kapalı olan bakkalımın kepengini yarı aralık gördüm, içeride fener ışığı yanıp sönüyor!",
+        feedback: "Kayıp çocuk ihbarında Polis sevk edilmelidir." },
+      { id: "VAK-57", category: "Asayiş ve Güvenlik", title: "Zorla Giriş / Hırsızlık Şüphesi", priority: "Sarı", tension: "Kriz", units: ["Polis"], isFalseCall: false,
+        opening: "Yan dairenin camı kırılmış, orospu çocukları içeride ses yapıyor!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Dükkanın açık adresi nedir?", reply: "Yeni Pazar Caddesi, Köşe Market." },
-          { type: "status", label: "Güvenlik durumunu sor", text: "Şu an dükkanın içine girmeyin, güvenli bir yerde misiniz?", reply: "Evet karşı kaldırımdan izliyorum." },
-          { type: "need", label: "Şüpheli bilgisini sor", text: "Dışarıda bekleyen bir araç veya kişi gördünüz mü?", reply: "Köşede gri bir araç bekliyor gibi." }
+          { type: "loc", label: "Konumu sor", text: "Adres nedir?", reply: "Fevzi Çakmak 6. Sok. No:15." },
+          { type: "status", label: "Güvenlik", text: "İçeri girmeyin.", reply: "Kendi evimizden izliyoruz." },
+          { type: "need", label: "Araç", text: "Bekleyen araç var mı?", reply: "Hayır." }
         ],
-        feedback: "Devam eden hırsızlık şüphesinde vatandaş içeri girmemeli, derhal Polis sevk edilmelidir."
-      },
-      {
-        id: "POL-05",
-        category: "Asayiş ve Güvenlik",
-        title: "Kayıp Yaşlı Vatandaş İhbarı",
-        priority: "Sarı",
-        units: ["Polis"],
-        isFalseCall: false,
-        opening: "Alzheimer hastası olan babam 1 saat önce ekmek almaya çıktı ve geri dönmedi, bulamıyoruz!",
+        feedback: "Hırsızlık şüphesinde Polis ekipleri yönlendirilir." },
+      { id: "VAK-58", category: "Asayiş ve Güvenlik", title: "Trafik Işığı Arızası", priority: "Sarı", tension: "Kriz", units: ["Polis"], isFalseCall: false,
+        opening: "Ana kavşakta ışıklar söndü, birbirlerine sövüp duruyorlar!",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "En son hangi mahalle veya sokaktan ayrıldı?", reply: "Kültür Mahallesi, Cami Sokak civarından çıktı." },
-          { type: "status", label: "Sağlık durumunu sor", text: "İlaçlarını yanında almış mı, adını hatırlıyor mu?", reply: "İlaçları evde, bazen evin yolunu karıştırıyor." },
-          { type: "need", label: "Eşkal bilgisini sor", text: "Üzerinde hangi renk kıyafetler var?", reply: "Lacivert mont, gri pantolon ve şapka takıyordu." }
+          { type: "loc", label: "Konumu sor", text: "Kavşak?", reply: "Çevre Yolu Sanayi Kavşağı." },
+          { type: "status", label: "Çarpışma", text: "Kaza var mı?", reply: "Kıl payı atlatıyorlar." },
+          { type: "need", label: "Yoğunluk", text: "Kuyruk uzadı mı?", reply: "Evet." }
         ],
-        feedback: "Kayıp şahıs ihbarlarında eşkal ve son konum bilgileri alınarak Polis ekibi görevlendirilir."
-      },
-      {
-        id: "POL-06",
-        category: "Asayiş ve Güvenlik",
-        title: "Parkta Gece Geç Saat Gürültü",
-        priority: "Yeşil",
-        units: ["Polis"],
-        isFalseCall: false,
-        opening: "Saat gece yarısını geçti, evin altındaki parkta arabadan son ses müzik açmışlar.",
+        feedback: "Trafik güvenliği için Polis sevk edilir." },
+      { id: "VAK-59", category: "Asayiş ve Güvenlik", title: "Gece Gürültü Şikayeti", priority: "Yeşil", tension: "Gergin", units: ["Polis"], isFalseCall: false,
+        opening: "Üst katta yüksek sesli müzik ve bağrışma var, uyuyamıyoruz amına koyayım.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi park ve hangi sokak tarafı?", reply: "Şehitler Parkı, doğu yürüyüş yolu." },
-          { type: "status", label: "Durum bilgisini sor", text: "Herhangi bir kavga veya tehlike var mı?", reply: "Hayır sadece çok yüksek sesli müzik var." },
-          { type: "need", label: "Araç bilgisini sor", text: "Araç parkın içinde mi yoksa yol kenarında mı?", reply: "Parkın yanındaki otopark cebinde duruyor." }
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Üniversite 4. Sok. No:21." },
+          { type: "status", label: "Tehdit", text: "Fiziksel şiddet var mı?", reply: "Hayır, sadece gürültü." },
+          { type: "need", label: "Uyarı", text: "Kapıyı açtılar mı?", reply: "Hayır." }
         ],
-        feedback: "Gürültü şikayetleri için asayiş/zabıta ekibi (Polis) sevk edilmelidir."
-      },
-      {
-        id: "POL-07",
-        category: "Asayiş ve Güvenlik",
-        title: "Yolda Tehlikeli Madde / Yağ Dökülmesi",
-        priority: "Sarı",
-        units: ["İtfaiye", "Polis"],
-        isFalseCall: false,
-        opening: "Rampa aşağı bir kamyondan yola yağ dökülmüş, araçlar kaymaya başladı!",
+        feedback: "Asayiş/gürültü şikayetinde Polis/Zabıta uygundur." },
+      { id: "VAK-60", category: "Asayiş ve Güvenlik", title: "Okul Önünde Şüpheli Araç", priority: "Sarı", tension: "Sakin", units: ["Polis"], isFalseCall: false,
+        opening: "Okul bahçesinin önünde plakası kapalı araç bekliyor.",
         questions: [
-          { type: "loc", label: "Konumu sor", text: "Hangi rampa veya cadde üzeri?", reply: "Sürsürü Yokuşu, iniş şeridi." },
-          { type: "status", label: "Kaza durumunu sor", text: "Şimdiye kadar kayıp kaza yapan oldu mu?", reply: "Hayır ama bir araç son anda kaldırıma sürterek durdu." },
-          { type: "need", label: "Alan bilgisini sor", text: "Dökülen yağ ne kadarlık bir alanı kaplıyor?", reply: "Yaklaşık 30 metrelik bir şeritte yoğun yağ var." }
+          { type: "loc", label: "Konumu sor", text: "Hangi okul?", reply: "Cumhuriyet İlkokulu önü." },
+          { type: "status", label: "İçerisi", text: "İçinde biri var mı?", reply: "Sürücü koltuğunda biri var." },
+          { type: "need", label: "Mesafe", text: "Güvenli mesafede kalın.", reply: "Tamam." }
         ],
-        feedback: "Yolun yıkanıp temizlenmesi için İtfaiye ve araçların yönlendirilmesi için Polis birlikte sevk edilir."
-      },
+        feedback: "Okul çevresindeki şüpheli araç Polis tarafından kontrol edilir." },
+      { id: "VAK-61", category: "Asayiş ve Güvenlik", title: "Otopark Kavgası (Sopa)", priority: "Kırmızı", tension: "Kriz", units: ["Polis", "Ambulans"], isFalseCall: false,
+        opening: "Park yeri yüzünden kavga çıktı, sopayla vurdular piçler, biri yerde!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adres?", reply: "Bahar Sitesi otoparkı." },
+          { type: "status", label: "Yaralı", text: "Bilinci açık mı?", reply: "Kanıyor, sersem." },
+          { type: "need", label: "Devam", text: "Hala vuruyorlar mı?", reply: "Evet, çabuk." }
+        ],
+        feedback: "Sopalı kavgada Polis ve Ambulans birlikte sevk edilir." },
+      { id: "VAK-62", category: "Asayiş ve Güvenlik", title: "Dükkan Önü Bıçak Tehdidi", priority: "Kırmızı", tension: "Kriz", units: ["Polis", "Ambulans"], isFalseCall: false,
+        opening: "Dükkanın önünde müşteri bıçak çekti, orospu çocuğu kasayı devirdi!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Dükkan adresi?", reply: "Gazi Cad. No:44 tekel bayii." },
+          { type: "status", label: "Yaralı", text: "Kanama çok mu?", reply: "Kasiyerin eli kesildi, kanıyor." },
+          { type: "need", label: "Saldırgan", text: "Hala içeride mi?", reply: "Dışarıda bağırıyor." }
+        ],
+        feedback: "Bıçaklı olayda Polis ve Ambulans gerekir." },
+      { id: "VAK-63", category: "Asayiş ve Güvenlik", title: "Evde Aile İçi Şiddet / Bağrışma", priority: "Kırmızı", tension: "Kriz", units: ["Polis", "Ambulans"], isFalseCall: false,
+        opening: "Yan daireden cam kırılma ve yardım çığlıkları geliyor, siktir gelin!",
+        questions: [
+          { type: "loc", label: "Konumu sor", text: "Adres ve daire?", reply: "Yeni Mah. 8. Sok. No:10 Kat:3." },
+          { type: "status", label: "Yaralı", text: "Ses kesildi mi?", reply: "Ağlama sesi var." },
+          { type: "need", label: "Güvenlik", text: "Siz güvende misiniz?", reply: "Evet, kapıdan dinliyoruz." }
+        ],
+        feedback: "Şiddet ihbarında güvenlik için Polis, yaralanma ihtimaline karşı Ambulans gerekir." },
 
-      // --- 6. ASILSIZ / YANLIŞ ÇAĞRILAR (5) ---
-      {
-        id: "FLS-01",
-        category: "Asılsız / Yanlış Çağrı",
-        title: "Çocuğun Yanlışlıkla Araması",
-        priority: "Yeşil",
-        units: [],
-        isFalseCall: true,
-        opening: "Alo... Anne ben tabletle oynuyordum, yanlışlıkla kırmızı tuşa bastım galiba!",
+      // 6. ASILSIZ / YANLIŞ ÇAĞRILAR (7)
+      { id: "VAK-64", category: "Asılsız/Yanlış Çağrılar", title: "Şaka Çağrısı (Pizza)", priority: "Yeşil", tension: "Gergin", units: [], isFalseCall: true,
+        opening: "Alo 112 mi? İki karışık pizza gönder lan, ne bağırıyon amına koyayım!",
         questions: [
-          { type: "loc", label: "Güvenlik teyidi sor", text: "Merhaba, evde bir sorun veya acil durum var mı? Annen baban yanında mı?", reply: "Yok abla, babam mutfakta çay koyuyor, ben oyun oynuyordum." },
-          { type: "status", label: "Durum sor", text: "Evde yaralanan, düşen veya korkan biri var mı?", reply: "Hayır kimseye bir şey olmadı, yanlışlıkla aradım." },
-          { type: "need", label: "Uyarı yap", text: "Acil olmadıkça 112'yi aramamamız gerektiğini biliyor musun?", reply: "Evet biliyorum, özür dilerim, kapatıyorum." }
+          { type: "loc", label: "Hat uyarısı", text: "Burası 112, hattı meşgul etmeyin.", reply: "Tamam be kapatıyom, ne kasıyon yarrak." },
+          { type: "status", label: "Teyit", text: "Gerçek acil var mı?", reply: "Yok haha." },
+          { type: "need", label: "Yasal uyarı", text: "Numaranız kayıt altındadır.", reply: "Hassiktir oradan, kapat!" }
         ],
-        feedback: "Gerçek bir acil durum olmadığından ekip sevk edilmemeli; nazikçe uyarılıp hat boşaltılmalıdır."
-      },
-      {
-        id: "FLS-02",
-        category: "Asılsız / Yanlış Çağrı",
-        title: "Gereksiz Meşgul Etme / Şaka Çağrısı",
-        priority: "Yeşil",
-        units: [],
-        isFalseCall: true,
-        opening: "Alo 112, benim karnım acıktı, pizza yerine ambulansla lahmacun getirebilir misiniz haha!",
+        feedback: "Asılsız çağrıda ekip sevk edilmez; yasal kapatma yapılır." },
+      { id: "VAK-65", category: "Asılsız/Yanlış Çağrılar", title: "Yanlış Numara (Taksi)", priority: "Yeşil", tension: "Sakin", units: [], isFalseCall: true,
+        opening: "Otogara taksi çağıracaktım da müsait misiniz?",
         questions: [
-          { type: "loc", label: "Aciliyet sor", text: "Beyefendi ciddi bir sağlık, yangın veya güvenlik durumunuz var mı?", reply: "Yok ya arkadaşlarla iddia ettik, gerçekten açıyorlar mı diye aradım." },
-          { type: "status", label: "Durum teyidi sor", text: "Herhangi bir yardıma ihtiyacınız olmadığına emin misiniz?", reply: "Eminim, sadece şaka yapıyordum." },
-          { type: "need", label: "Yasal uyarı yap", text: "112 hattını gereksiz meşgul etmenin yasal cezası olduğunu biliyor musunuz?", reply: "Tamam tamam, bir daha aramam." }
+          { type: "loc", label: "Bilgilendir", text: "112 taksi durağı değildir.", reply: "Pardon, yanlış bastım." },
+          { type: "status", label: "Teyit", text: "Yardıma ihtiyacınız var mı?", reply: "Yok, teşekkürler." },
+          { type: "need", label: "Kapatma", text: "Hattı kapatabilirsiniz.", reply: "İyi günler." }
         ],
-        feedback: "Asılsız/şaka çağrılarına ekip sevk edilmez; yasal uyarı yapılıp çağrı kapatılır."
-      },
-      {
-        id: "FLS-03",
-        category: "Asılsız / Yanlış Çağrı",
-        title: "Cep Araması (Sessiz Hat / Gürültü)",
-        priority: "Yeşil",
-        units: [],
-        isFalseCall: true,
-        opening: "(Hattan sadece yürüyüş ve rüzgar sesi geliyor, ara sıra boğuk kumaş hışırtısı duyuluyor...)",
+        feedback: "Yanlış aramalarda ekip çıkarılmaz." },
+      { id: "VAK-66", category: "Asılsız/Yanlış Çağrılar", title: "Çocuk Eliyle Arama", priority: "Yeşil", tension: "Sakin", units: [], isFalseCall: true,
+        opening: "Dıt... (çizgi film sesi ve gülüşmeler)",
         questions: [
-          { type: "loc", label: "Seslen", text: "Alo 112 Acil, sesimi duyuyor musunuz? Acil bir durum var mı?", reply: "(Bir süre sonra) Aa pardon, telefon cebimde kendi kendine basmış!" },
-          { type: "status", label: "Teyit al", text: "Şu an güvende misiniz, herhangi bir yardıma ihtiyacınız var mı?", reply: "Evet sokakta yürüyordum, gayet iyiyim, teşekkürler." },
-          { type: "need", label: "Hatırlatma yap", text: "Lütfen tuş kilidinizi kontrol edin, iyi günler.", reply: "Tamamdır kusura bakmayın, iyi çalışmalar." }
+          { type: "loc", label: "Yetişkin iste", text: "Yanınızda bir büyük var mı?", reply: "Anneee telefon!" },
+          { type: "status", label: "Teyit", text: "Acil durum yok mu?", reply: "Kusura bakmayın, çocuk almış." },
+          { type: "need", label: "Uyarı", text: "Telefonu güvenli tutun.", reply: "Tamam." }
         ],
-        feedback: "Yanlışlıkla yapılan cep aramasında kişinin güvende olduğu teyit edilip çağrı kapatılmalıdır."
-      },
-      {
-        id: "FLS-04",
-        category: "Asılsız / Yanlış Çağrı",
-        title: "Fatura / Abonelik Sorusu (Yanlış Kurum)",
-        priority: "Yeşil",
-        units: [],
-        isFalseCall: true,
-        opening: "Alo, benim internetim kesildi de, modemi kapatıp açtım gelmedi, buradan bakabilir misiniz?",
+        feedback: "Kazara aramalarda ekip sevk edilmez." },
+      { id: "VAK-67", category: "Asılsız/Yanlış Çağrılar", title: "Kasıtlı Meşgul Etme", priority: "Yeşil", tension: "Gergin", units: [], isFalseCall: true,
+        opening: "Sıkıldım ulan, ne işin var sabahtan beri boş boş oturuyonuz mu?",
         questions: [
-          { type: "loc", label: "Bilgi ver", text: "112 Acil Çağrı Merkezi'ne ulaştınız. Acil bir sağlık/yangın/güvenlik sorununuz var mı?", reply: "Hayır ben müşteri hizmetlerini aradığımı sandım." },
-          { type: "status", label: "Durum teyidi sor", text: "Evinizde herhangi bir acil durum bulunuyor mu?", reply: "Yok hayır, sadece internet yok." },
-          { type: "need", label: "Yönlendir", text: "Lütfen kendi servis sağlayıcınızın numarasını arayın.", reply: "Kusura bakmayın, hemen kapatıyorum." }
+          { type: "loc", label: "Uyarı", text: "112 acil hattıdır.", reply: "Banane lan." },
+          { type: "status", label: "Teyit", text: "Risk yok mu?", reply: "Yok." },
+          { type: "need", label: "Kapatma", text: "Kayıt altındasınız.", reply: "Siktir lan, tık..." }
         ],
-        feedback: "Acil durum dışı yanlış numara aramalarında ekip sevk edilmez; kibarca bilgilendirilip kapatılır."
-      },
-      {
-        id: "FLS-05",
-        category: "Asılsız / Yanlış Çağrı",
-        title: "Nöbetçi Eczane Soran Vatandaş",
-        priority: "Yeşil",
-        units: [],
-        isFalseCall: true,
-        opening: "Alo, bugün bizim mahallede hangi eczane nöbetçi, bana adresini söyleyebilir misiniz?",
+        feedback: "Kasıtlı meşgul etmede yasal kapatma yapılır." },
+      { id: "VAK-68", category: "Asılsız/Yanlış Çağrılar", title: "Hava Durumu Sorusu", priority: "Yeşil", tension: "Sakin", units: [], isFalseCall: true,
+        opening: "Yarın yağmur yağacak mı, şemsiye alayım mı?",
         questions: [
-          { type: "loc", label: "Durum sor", text: "Acil bir sağlık durumunuz veya yaralanmanız var mı?", reply: "Yok normal ağrı kesici alacaktım, nöbetçi eczaneyi öğrenmek istedim." },
-          { type: "status", label: "Bilgilendir", text: "112 sadece acil durumlar içindir; eczane bilgisine e-Devlet veya eczacı odasından bakabilirsiniz.", reply: "Anladım, meşgul ettiğim için kusura bakmayın." },
-          { type: "need", label: "Kapanış teyidi", text: "Başka acil bir ihtiyacınız yoksa hattı kapatıyorum.", reply: "Hayır yok, iyi çalışmalar." }
+          { type: "loc", label: "Bilgilendir", text: "Meteoroloji hattı değil.", reply: "Hadi ya, pardon." },
+          { type: "status", label: "Teyit", text: "Acil durum yok mu?", reply: "Yok." },
+          { type: "need", label: "Kapatma", text: "Kapatılıyor.", reply: "Tamam." }
         ],
-        feedback: "Bilgi alma amaçlı acil olmayan çağrılarda hat gereksiz meşgul edilmemeli, uyarılıp kapatılmalıdır."
-      }
+        feedback: "Bilgi talebinde ekip çıkarılmaz." },
+      { id: "VAK-69", category: "Asılsız/Yanlış Çağrılar", title: "Fatura / Operatör Şikayeti", priority: "Yeşil", tension: "Gergin", units: [], isFalseCall: true,
+        opening: "İnternetim gitti, siktirin gidin bağlayın şunu!",
+        questions: [
+          { type: "loc", label: "Bilgilendir", text: "112 teknik servis hattı değildir.", reply: "Off ya." },
+          { type: "status", label: "Teyit", text: "Sağlık veya güvenlik acili var mı?", reply: "Yok." },
+          { type: "need", label: "Kapatma", text: "İlgili servisi arayın.", reply: "Tık." }
+        ],
+        feedback: "Teknik arıza şikayetlerinde 112 ekibi sevk edilmez." },
+      { id: "VAK-70", category: "Asılsız/Yanlış Çağrılar", title: "Boş Hat / Sessiz Arama", priority: "Yeşil", tension: "Sakin", units: [], isFalseCall: true,
+        opening: "(Hat açık, hışırtı ve cep içi sesleri)",
+        questions: [
+          { type: "loc", label: "Seslen", text: "Alo 112, sesim geliyor mu?", reply: "(Cevap yok)" },
+          { type: "status", label: "Teyit", text: "Yardıma ihtiyacınız varsa tuşa basın.", reply: "(Sessizlik)" },
+          { type: "need", label: "Kapatma", text: "Yanıt alınamadı, hat beklemede kapatılıyor.", reply: "Dıt." }
+        ],
+        feedback: "Yanıt alınamayan ve risk doğrulanmayan çağrıda yasal kapatma uygulanır." }
     ];
 
-    /**
-     * =========================================================
-     * SES EFEKTLERİ (Web Audio API - Harici Dosya Gerektirmez)
-     * =========================================================
-     */
-    class SoundFX {
-      constructor() {
-        this.enabled = true;
-        this.ctx = null;
-      }
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-      }
-      playTone(freq, duration = 0.12, type = "sine", vol = 0.08) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    let queue = [];
+    let currentIndex = 0;
+    let currentCase = null;
+    let score = 0;
+    let strikes = 0;
+    let defenseUsed = false;
+    let selectedUnits = new Set();
+    let askedTypes = new Set();
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let soundEnabled = true;
+    let historyLog = [];
+    let audioCtx = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function playTone(type = "beep") {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(audioCtx.destination);
+        if (type === "ok") {
+          osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.08);
+        } else if (type === "err") {
+          osc.frequency.setValueAtTime(210, audioCtx.currentTime);
+        } else {
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        }
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
         osc.start();
-        osc.stop(this.ctx.currentTime + duration);
-      }
-      callRing() {
-        this.playTone(660, 0.12, "sine", 0.07);
-        setTimeout(() => this.playTone(880, 0.16, "sine", 0.07), 130);
-      }
-      click() {
-        this.playTone(520, 0.05, "triangle", 0.04);
-      }
-      success() {
-        this.playTone(523.25, 0.12, "sine", 0.08);
-        setTimeout(() => this.playTone(659.25, 0.12, "sine", 0.08), 110);
-        setTimeout(() => this.playTone(783.99, 0.22, "sine", 0.08), 220);
-      }
-      error() {
-        this.playTone(260, 0.18, "sawtooth", 0.06);
-        setTimeout(() => this.playTone(190, 0.26, "sawtooth", 0.06), 160);
-      }
+        osc.stop(audioCtx.currentTime + 0.23);
+      } catch (_) {}
     }
 
-    const sfx = new SoundFX();
-
-    /**
-     * =========================================================
-     * OYUN DURUMU VE YÖNETİMİ
-     * =========================================================
-     */
-    const state = {
-      deck: [],
-      currentIndex: 0,
-      currentCase: null,
-      score: 0,
-      completed: 0,
-      succeeded: 0,
-      selectedUnits: new Set(),
-      collectedInfo: { loc: false, status: false, need: false },
-      askedIndices: new Set(),
-      history: [],
-      timerInterval: null,
-      secondsElapsed: 0
-    };
-
-    // DOM Referansları
-    const els = {
-      startScreen: document.getElementById("startScreen"),
-      gameScreen: document.getElementById("gameScreen"),
-      startBtn: document.getElementById("startBtn"),
-      headerStatus: document.getElementById("headerStatus"),
-      scoreVal: document.getElementById("scoreVal"),
-      caseCounterVal: document.getElementById("caseCounterVal"),
-      poolVal: document.getElementById("poolVal"),
-      soundToggleBtn: document.getElementById("soundToggleBtn"),
-      caseCodeTag: document.getElementById("caseCodeTag"),
-      categoryTag: document.getElementById("categoryTag"),
-      timerTag: document.getElementById("timerTag"),
-      infoLoc: document.getElementById("infoLoc"),
-      infoStatus: document.getElementById("infoStatus"),
-      infoNeed: document.getElementById("infoNeed"),
-      chatLog: document.getElementById("chatLog"),
-      questionButtons: document.getElementById("questionButtons"),
-      selectedUnitsHint: document.getElementById("selectedUnitsHint"),
-      unitBtns: Array.from(document.querySelectorAll(".unit-btn")),
-      dispatchBtn: document.getElementById("dispatchBtn"),
-      warnCloseBtn: document.getElementById("warnCloseBtn"),
-      resultModal: document.getElementById("resultModal"),
-      resultBadge: document.getElementById("resultBadge"),
-      resultPoints: document.getElementById("resultPoints"),
-      resultTitle: document.getElementById("resultTitle"),
-      resultPriority: document.getElementById("resultPriority"),
-      resultMessage: document.getElementById("resultMessage"),
-      yourDecisionText: document.getElementById("yourDecisionText"),
-      correctDecisionText: document.getElementById("correctDecisionText"),
-      nextCaseBtn: document.getElementById("nextCaseBtn"),
-      openLogbookBtn: document.getElementById("openLogbookBtn"),
-      closeLogbookBtn: document.getElementById("closeLogbookBtn"),
-      logbookModal: document.getElementById("logbookModal"),
-      statTotalPool: document.getElementById("statTotalPool"),
-      statSuccess: document.getElementById("statSuccess"),
-      statAccuracy: document.getElementById("statAccuracy"),
-      logbookList: document.getElementById("logbookList"),
-      resetGameBtn: document.getElementById("resetGameBtn")
-    };
-
-    // Diziyi karıştır (Fisher-Yates)
-    function shuffleDeck() {
-      const copy = [...CASES];
+    function shuffle(arr) {
+      const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
-    }
-
-    function updateHeaderStats() {
-      els.scoreVal.textContent = state.score;
-      els.caseCounterVal.textContent = `${state.succeeded}/${state.completed}`;
-      els.poolVal.textContent = CASES.length;
     }
 
     function formatTime(sec) {
@@ -1345,308 +1004,344 @@
       return `${m}:${s}`;
     }
 
+    function updateHeader() {
+      el("scoreVal").textContent = score;
+      el("strikeVal").textContent = `${strikes}/3`;
+      el("caseCounterVal").textContent = `${Math.min(currentIndex + (currentCase ? 1 : 0), queue.length)}/${queue.length}`;
+      el("statTotalPool").textContent = CASES.length;
+      el("poolCountStart").textContent = CASES.length;
+    }
+
+    function setTension(level) {
+      const tag = el("tensionTag");
+      tag.classList.remove("tension-shake");
+      void tag.offsetWidth;
+      if (level === "Kriz") {
+        tag.textContent = "Tansiyon: Kavga / Kriz";
+        tag.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 tension-shake";
+      } else if (level === "Gergin") {
+        tag.textContent = "Tansiyon: Gergin";
+        tag.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 tension-shake";
+      } else {
+        tag.textContent = "Tansiyon: Sakin";
+        tag.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+      }
+    }
+
+    function addBubble(sender, text, isOperator = false) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg-enter flex flex-col max-w-[88%] ${isOperator ? "self-end items-end" : "self-start items-start"}`;
+      wrap.innerHTML = `
+        <span class="text-[10px] text-slate-400 mb-0.5 px-1">${sender}</span>
+        <div class="px-3 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+          isOperator
+            ? "bg-blue-600/30 border border-blue-400/40 text-blue-50 rounded-br-sm"
+            : "bg-slate-800/90 border border-slate-700/80 text-slate-100 rounded-bl-sm"
+        }">${text}</div>
+      `;
+      el("chatLog").appendChild(wrap);
+      el("chatLog").scrollTop = el("chatLog").scrollHeight;
+    }
+
+    function resetInfoChips() {
+      ["infoLoc", "infoStatus", "infoNeed"].forEach((id) => {
+        const chip = el(id);
+        chip.className = "flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold bg-slate-950/80 border border-slate-800 text-slate-500 transition";
+      });
+    }
+
+    function markInfoChip(type) {
+      const map = { loc: "infoLoc", status: "infoStatus", need: "infoNeed" };
+      const chip = el(map[type]);
+      if (!chip) return;
+      chip.className = "flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 transition";
+    }
+
+    function renderUnitSelection() {
+      document.querySelectorAll(".unit-btn").forEach((btn) => {
+        const u = btn.dataset.unit;
+        btn.classList.remove("selected-amb", "selected-fire", "selected-pol");
+        if (selectedUnits.has(u)) {
+          if (u === "Ambulans") btn.classList.add("selected-amb");
+          if (u === "İtfaiye") btn.classList.add("selected-fire");
+          if (u === "Polis") btn.classList.add("selected-pol");
+        }
+      });
+      const list = [...selectedUnits];
+      el("selectedUnitsHint").textContent = list.length ? `Seçili: ${list.join(", ")}` : "Seçili: Yok";
+    }
+
     function startTimer() {
-      stopTimer();
-      state.secondsElapsed = 0;
-      els.timerTag.textContent = "00:00";
-      state.timerInterval = setInterval(() => {
-        state.secondsElapsed += 1;
-        els.timerTag.textContent = formatTime(state.secondsElapsed);
+      clearInterval(timerInterval);
+      elapsedSeconds = 0;
+      el("timerTag").textContent = "00:00";
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        el("timerTag").textContent = formatTime(elapsedSeconds);
       }, 1000);
     }
 
-    function stopTimer() {
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
+    function loadCase(idx) {
+      if (idx >= queue.length) {
+        queue = shuffle(CASES);
+        currentIndex = 0;
       }
-    }
+      currentCase = queue[currentIndex];
+      selectedUnits.clear();
+      askedTypes.clear();
+      renderUnitSelection();
+      resetInfoChips();
+      el("chatLog").innerHTML = "";
 
-    function appendMessage(sender, text, isOperator = false) {
-      const wrap = document.createElement("div");
-      wrap.className = `msg-enter flex flex-col max-w-[88%] ${isOperator ? "self-end items-end" : "self-start items-start"}`;
+      el("caseCodeTag").textContent = `#${currentCase.id}`;
+      el("categoryTag").textContent = currentCase.category;
+      el("headerStatus").textContent = `Aktif Çağrı (${currentCase.priority} Kod)`;
+      setTension(currentCase.tension || "Sakin");
+      updateHeader();
+      startTimer();
+      playTone("beep");
 
-      const label = document.createElement("span");
-      label.className = "text-[10px] font-semibold text-slate-400 mb-0.5 px-1";
-      label.textContent = sender;
-
-      const bubble = document.createElement("div");
-      bubble.className = isOperator
-        ? "px-3 py-2 rounded-2xl rounded-tr-sm bg-blue-600/25 border border-blue-500/40 text-blue-50 text-xs sm:text-sm leading-relaxed"
-        : "px-3 py-2 rounded-2xl rounded-tl-sm bg-slate-800/90 border border-slate-700 text-slate-100 text-xs sm:text-sm leading-relaxed";
-      bubble.textContent = text;
-
-      wrap.appendChild(label);
-      wrap.appendChild(bubble);
-      els.chatLog.appendChild(wrap);
-      els.chatLog.scrollTop = els.chatLog.scrollHeight;
-    }
-
-    function updateInfoChips() {
-      const activeClass = "bg-emerald-500/15 border-emerald-500/50 text-emerald-300";
-      const idleClass = "bg-slate-950/80 border-slate-800 text-slate-500";
-
-      const applyChip = (el, ok) => {
-        el.className = `flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition ${ok ? activeClass : idleClass}`;
-      };
-
-      applyChip(els.infoLoc, state.collectedInfo.loc);
-      applyChip(els.infoStatus, state.collectedInfo.status);
-      applyChip(els.infoNeed, state.collectedInfo.need);
-    }
-
-    function updateUnitButtonsUI() {
-      els.unitBtns.forEach((btn) => {
-        const unit = btn.dataset.unit;
-        btn.classList.remove("selected", "selected-amb", "selected-fire", "selected-pol");
-        if (state.selectedUnits.has(unit)) {
-          btn.classList.add("selected");
-          if (unit === "Ambulans") btn.classList.add("selected-amb");
-          if (unit === "İtfaiye") btn.classList.add("selected-fire");
-          if (unit === "Polis") btn.classList.add("selected-pol");
-        }
-      });
-      const list = Array.from(state.selectedUnits);
-      els.selectedUnitsHint.textContent = list.length ? `Seçili: ${list.join(", ")}` : "Seçili: Yok";
-    }
-
-    function loadCase() {
-      if (state.currentIndex >= state.deck.length) {
-        state.deck = shuffleDeck();
-        state.currentIndex = 0;
+      addBubble("Arayan", currentCase.opening, false);
+      if (currentCase.tension === "Kriz") {
+        setTimeout(() => {
+          addBubble("Arka Plan", "💢 [Bağrışma, cam kırılması ve küfür sesleri yükseliyor]", false);
+        }, 400);
       }
 
-      const c = state.deck[state.currentIndex];
-      state.currentCase = c;
-      state.selectedUnits.clear();
-      state.collectedInfo = { loc: false, status: false, need: false };
-      state.askedIndices.clear();
-
-      els.caseCodeTag.textContent = `#${c.id}`;
-      els.categoryTag.textContent = c.category;
-      els.headerStatus.textContent = "Aktif Çağrı Hattı";
-      els.chatLog.innerHTML = "";
-      updateInfoChips();
-      updateUnitButtonsUI();
-
-      // Açılış repliği
-      appendMessage("Arayan Kişi", c.opening, false);
-
-      // Soru butonlarını oluştur
-      els.questionButtons.innerHTML = "";
-      c.questions.forEach((q, idx) => {
+      const qBox = el("questionButtons");
+      qBox.innerHTML = "";
+      currentCase.questions.forEach((q) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "text-left p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition active:scale-[0.98] flex flex-col gap-0.5";
-        btn.innerHTML = `<span class="text-[10px] uppercase tracking-wider text-sky-400">${q.label}</span><span class="text-slate-200 leading-snug">${q.text}</span>`;
-
+        btn.className = "text-left px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 transition active:scale-[0.98]";
+        btn.textContent = `❓ ${q.label}`;
         btn.addEventListener("click", () => {
-          if (state.askedIndices.has(idx)) return;
-          sfx.click();
-          state.askedIndices.add(idx);
+          if (askedTypes.has(q.type)) return;
+          askedTypes.add(q.type);
           btn.disabled = true;
-          btn.className = "text-left p-2.5 rounded-xl bg-slate-950/40 border border-emerald-500/30 text-xs font-semibold text-slate-500 opacity-70 cursor-not-allowed flex flex-col gap-0.5";
-
-          appendMessage("112 Komuta", q.text, true);
-          setTimeout(() => {
-            appendMessage("Arayan Kişi", q.reply, false);
-            if (q.type === "loc") state.collectedInfo.loc = true;
-            if (q.type === "status") state.collectedInfo.status = true;
-            if (q.type === "need") state.collectedInfo.need = true;
-            updateInfoChips();
-          }, 260);
+          btn.className = "text-left px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-800 text-xs text-slate-500 line-through cursor-not-allowed";
+          addBubble("112 Operatör", q.text, true);
+          markInfoChip(q.type);
+          setTimeout(() => addBubble("Arayan", q.reply, false), 250);
         });
-
-        els.questionButtons.appendChild(btn);
+        qBox.appendChild(btn);
       });
-
-      startTimer();
-      sfx.callRing();
     }
 
-    function evaluateDecision(warnClose = false) {
-      stopTimer();
-      const c = state.currentCase;
-      const chosenArr = Array.from(state.selectedUnits).sort();
-      const targetArr = [...c.units].sort();
+    function arraysEqualSet(a, b) {
+      if (a.size !== b.length) return false;
+      return b.every((x) => a.has(x));
+    }
 
-      let isExact = false;
+    function openDefenseModal(reasonText) {
+      el("defenseReason").textContent = reasonText;
+      el("defenseModal").classList.remove("hidden");
+    }
+
+    function fireOperator(reason) {
+      clearInterval(timerInterval);
+      el("resultModal").classList.add("hidden");
+      el("defenseModal").classList.add("hidden");
+      el("firedSummary").textContent = `${reason} Toplam Puan: ${score} • Tamamlanan Vaka: ${historyLog.length}.`;
+      el("firedModal").classList.remove("hidden");
+      playTone("err");
+    }
+
+    function evaluateDecision(actionType) {
+      clearInterval(timerInterval);
+      const expectedUnits = currentCase.units || [];
+      const isFalse = !!currentCase.isFalseCall;
+
       let points = 0;
       let badgeText = "";
-      let badgeStyle = "";
+      let badgeClass = "";
+      let yourText = "";
+      let correctText = isFalse ? "Uyar / Yasal Kapat (Ekip Yok)" : expectedUnits.join(" + ");
+      let receivedStrike = false;
 
-      if (warnClose) {
-        if (c.isFalseCall) {
-          isExact = true;
-          points = 100;
-          badgeText = "DOĞRU KARAR";
-          badgeStyle = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+      if (actionType === "close") {
+        yourText = "Uyar / Yasal Kapat";
+        if (isFalse) {
+          points = 100 + Math.max(0, 30 - elapsedSeconds);
+          badgeText = "DOĞRU KAPATMA";
+          badgeClass = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          playTone("ok");
         } else {
-          isExact = false;
           points = -60;
-          badgeText = "HATALI KAPATMA";
-          badgeStyle = "bg-red-500/20 text-red-300 border-red-500/40";
+          receivedStrike = true;
+          badgeText = "HATALI KAPATMA (+İHTAR)";
+          badgeClass = "bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          playTone("err");
         }
       } else {
-        if (c.isFalseCall) {
-          isExact = false;
-          points = -50;
-          badgeText = "GEREKSİZ SEVK";
-          badgeStyle = "bg-amber-500/20 text-amber-300 border-amber-500/40";
-        } else if (chosenArr.length === 0) {
-          isExact = false;
-          points = -20;
-          badgeText = "EKİP SEÇİLMEDİ";
-          badgeStyle = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        const chosen = [...selectedUnits];
+        yourText = chosen.length ? chosen.join(" + ") : "Ekip Seçilmedi";
+        if (isFalse) {
+          points = -75;
+          receivedStrike = true;
+          badgeText = "ASILSIZ ÇAĞRIYA SEVK (+İHTAR)";
+          badgeClass = "bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          playTone("err");
+        } else if (arraysEqualSet(selectedUnits, expectedUnits)) {
+          points = 100 + askedTypes.size * 10 + Math.max(0, 25 - Math.floor(elapsedSeconds / 2));
+          badgeText = "TAM İSABET SEVK";
+          badgeClass = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          playTone("ok");
+        } else if (chosen.some((u) => expectedUnits.includes(u))) {
+          points = 40;
+          if (elapsedSeconds > 45 || Math.random() < 0.45) receivedStrike = true;
+          badgeText = receivedStrike ? "EKSİK SEVK (+İHTAR)" : "KISMEN DOĞRU SEVK";
+          badgeClass = "bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          playTone("beep");
         } else {
-          const same = chosenArr.length === targetArr.length && chosenArr.every((u, i) => u === targetArr[i]);
-          if (same) {
-            isExact = true;
-            points = 100;
-            badgeText = "MÜKEMMEL SEVK";
-            badgeStyle = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-          } else {
-            // Kısmi doğru kontrolü
-            const overlap = chosenArr.filter((u) => targetArr.includes(u)).length;
-            if (overlap > 0) {
-              isExact = false;
-              points = 30;
-              badgeText = "EKSİK / FAZLA EKİP";
-              badgeStyle = "bg-amber-500/20 text-amber-300 border-amber-500/40";
-            } else {
-              isExact = false;
-              points = -40;
-              badgeText = "YANLIŞ EKİP";
-              badgeStyle = "bg-red-500/20 text-red-300 border-red-500/40";
-            }
-          }
+          points = -40;
+          receivedStrike = true;
+          badgeText = "YANLIŞ EKİP (+İHTAR)";
+          badgeClass = "bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          playTone("err");
         }
       }
 
-      // Bilgi toplama bonusu
-      const infoCount = Object.values(state.collectedInfo).filter(Boolean).length;
-      if (isExact && infoCount === 3) {
-        points += 20;
-      }
+      if (receivedStrike) strikes++;
+      score += points;
 
-      state.completed += 1;
-      if (isExact) state.succeeded += 1;
-      state.score += points;
-      updateHeaderStats();
-
-      // Geçmişe ekle
-      state.history.unshift({
-        id: c.id,
-        title: c.title,
-        category: c.category,
-        success: isExact,
-        points
+      historyLog.unshift({
+        id: currentCase.id,
+        title: currentCase.title,
+        points,
+        success: points >= 70,
+        yourText,
+        correctText
       });
 
-      // Ses ve Modal
-      if (isExact) sfx.success();
-      else sfx.error();
+      el("resultBadge").className = `px-3 py-1 rounded-full text-xs font-bold border ${badgeClass}`;
+      el("resultBadge").textContent = badgeText;
+      el("resultPoints").textContent = `${points >= 0 ? "+" : ""}${points} Puan`;
+      el("resultTitle").textContent = currentCase.title;
+      el("resultPriority").textContent = `İhtar: ${strikes}/3 • Süre: ${formatTime(elapsedSeconds)}`;
+      el("resultMessage").textContent = currentCase.feedback;
+      el("yourDecisionText").textContent = yourText;
+      el("correctDecisionText").textContent = correctText;
+      el("resultModal").classList.remove("hidden");
 
-      els.resultBadge.textContent = badgeText;
-      els.resultBadge.className = `px-3 py-1 rounded-full text-xs font-bold border ${badgeStyle}`;
-      els.resultPoints.textContent = `${points >= 0 ? "+" : ""}${points} Puan`;
-      els.resultPoints.className = `text-sm font-extrabold ${points >= 0 ? "text-emerald-400" : "text-red-400"}`;
-      els.resultTitle.textContent = c.title;
-
-      const prioColor = c.priority === "Kırmızı" ? "text-red-400" : c.priority === "Sarı" ? "text-amber-400" : "text-emerald-400";
-      els.resultPriority.innerHTML = `Aciliyet: <span class="font-bold ${prioColor}">${c.priority} Kod</span> • ${c.category}`;
-      els.resultMessage.textContent = c.feedback + (isExact && infoCount === 3 ? " (Tam bilgi toplama bonusu: +20 puan!)" : "");
-
-      els.yourDecisionText.textContent = warnClose ? "Uyar / Yasal Kapat" : (chosenArr.length ? chosenArr.join(", ") : "Boş");
-      els.correctDecisionText.textContent = c.isFalseCall ? "Uyar / Yasal Kapat" : targetArr.join(", ");
-
-      els.resultModal.classList.remove("hidden");
+      updateHeader();
+      renderLogbook();
     }
 
     function renderLogbook() {
-      els.statTotalPool.textContent = CASES.length;
-      els.statSuccess.textContent = state.succeeded;
-      const pct = state.completed ? Math.round((state.succeeded / state.completed) * 100) : 0;
-      els.statAccuracy.textContent = `%${pct}`;
+      const totalDone = historyLog.length;
+      const successCount = historyLog.filter((h) => h.success).length;
+      const acc = totalDone ? Math.round((successCount / totalDone) * 100) : 0;
 
-      if (!state.history.length) {
-        els.logbookList.innerHTML = `<div class="text-slate-500 text-center py-6">Henüz tamamlanan bir vaka yok.</div>`;
+      el("statTotalPool").textContent = CASES.length;
+      el("statSuccess").textContent = successCount;
+      el("statAccuracy").textContent = `%${acc}`;
+
+      if (!totalDone) {
+        el("logbookList").innerHTML = `<div class="text-slate-500 text-center py-6">Henüz tamamlanan bir vaka yok.</div>`;
         return;
       }
 
-      els.logbookList.innerHTML = state.history.map((item) => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+      el("logbookList").innerHTML = historyLog.map((item) => `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="font-bold text-slate-100 truncate">${item.id} • ${item.title}</div>
-            <div class="text-[10px] text-slate-400">${item.category}</div>
+            <div class="font-semibold text-slate-200 truncate">${item.id} • ${item.title}</div>
+            <div class="text-[11px] text-slate-400">Sen: ${item.yourText} | Doğru: ${item.correctText}</div>
           </div>
-          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${item.success ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"}">
+          <span class="shrink-0 font-bold ${item.points >= 0 ? "text-emerald-400" : "text-rose-400"}">
             ${item.points >= 0 ? "+" : ""}${item.points}
           </span>
         </div>
       `).join("");
     }
 
-    // Olay Dinleyicileri
-    els.startBtn.addEventListener("click", () => {
-      sfx.init();
-      state.deck = shuffleDeck();
-      state.currentIndex = 0;
-      els.startScreen.classList.add("hidden");
-      els.gameScreen.classList.remove("hidden");
-      els.gameScreen.classList.add("flex");
-      updateHeaderStats();
-      loadCase();
-    });
+    function startShift() {
+      queue = shuffle(CASES);
+      currentIndex = 0;
+      score = 0;
+      strikes = 0;
+      defenseUsed = false;
+      historyLog = [];
+      el("firedModal").classList.add("hidden");
+      el("defenseModal").classList.add("hidden");
+      el("resultModal").classList.add("hidden");
+      el("startScreen").classList.add("hidden");
+      el("gameScreen").classList.remove("hidden");
+      el("gameScreen").classList.add("flex");
+      renderLogbook();
+      loadCase(0);
+    }
 
-    els.unitBtns.forEach((btn) => {
+    el("startBtn").addEventListener("click", startShift);
+    el("restartAfterFiredBtn").addEventListener("click", startShift);
+
+    document.querySelectorAll(".unit-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        sfx.click();
-        const unit = btn.dataset.unit;
-        if (state.selectedUnits.has(unit)) state.selectedUnits.delete(unit);
-        else state.selectedUnits.add(unit);
-        updateUnitButtonsUI();
+        const u = btn.dataset.unit;
+        if (selectedUnits.has(u)) selectedUnits.delete(u);
+        else selectedUnits.add(u);
+        renderUnitSelection();
       });
     });
 
-    els.dispatchBtn.addEventListener("click", () => evaluateDecision(false));
-    els.warnCloseBtn.addEventListener("click", () => evaluateDecision(true));
+    el("dispatchBtn").addEventListener("click", () => evaluateDecision("dispatch"));
+    el("warnCloseBtn").addEventListener("click", () => evaluateDecision("close"));
 
-    els.nextCaseBtn.addEventListener("click", () => {
-      els.resultModal.classList.add("hidden");
-      state.currentIndex += 1;
-      loadCase();
-    });
-
-    els.soundToggleBtn.addEventListener("click", () => {
-      sfx.enabled = !sfx.enabled;
-      els.soundToggleBtn.textContent = sfx.enabled ? "🔊" : "🔇";
-    });
-
-    els.openLogbookBtn.addEventListener("click", () => {
-      renderLogbook();
-      els.logbookModal.classList.remove("hidden");
-    });
-
-    els.closeLogbookBtn.addEventListener("click", () => {
-      els.logbookModal.classList.add("hidden");
-    });
-
-    els.resetGameBtn.addEventListener("click", () => {
-      state.deck = shuffleDeck();
-      state.currentIndex = 0;
-      state.score = 0;
-      state.completed = 0;
-      state.succeeded = 0;
-      state.history = [];
-      updateHeaderStats();
-      renderLogbook();
-      els.logbookModal.classList.add("hidden");
-      if (!els.gameScreen.classList.contains("hidden")) {
-        loadCase();
+    el("nextCaseBtn").addEventListener("click", () => {
+      el("resultModal").classList.add("hidden");
+      if (strikes >= 3 && !defenseUsed) {
+        openDefenseModal(`#${currentCase.id} vakası sonrası 3/3 ihtara ulaştın. Kurul karşısında son savunmanı yap.`);
+        return;
       }
+      if (strikes >= 3 && defenseUsed) {
+        fireOperator("Savunma hakkın dolduktan sonra yeni ihtar aldın.");
+        return;
+      }
+      currentIndex++;
+      loadCase(currentIndex);
     });
+
+    document.querySelectorAll(".def-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.def;
+        defenseUsed = true;
+        if (mode === "tape" && (currentCase.tension === "Kriz" || currentCase.isFalseCall)) {
+          strikes = 2;
+          updateHeader();
+          el("defenseModal").classList.add("hidden");
+          alert("Kurul telsiz kaydını haklı buldu! İhtarın 2/3'e indirildi, devam ediyorsun.");
+          currentIndex++;
+          loadCase(currentIndex);
+        } else if (mode === "protocol" && askedTypes.size >= 2 && Math.random() < 0.5) {
+          strikes = 2;
+          updateHeader();
+          el("defenseModal").classList.add("hidden");
+          alert("Sorgulama kayıtların kısmen kabul edildi. İhtarın 2/3'e indirildi.");
+          currentIndex++;
+          loadCase(currentIndex);
+        } else {
+          fireOperator("Disiplin kurulu savunmanı yetersiz buldu.");
+        }
+      });
+    });
+
+    el("openLogbookBtn").addEventListener("click", () => {
+      renderLogbook();
+      el("logbookModal").classList.remove("hidden");
+    });
+    el("closeLogbookBtn").addEventListener("click", () => el("logbookModal").classList.add("hidden"));
+
+    el("resetGameBtn").addEventListener("click", () => {
+      el("logbookModal").classList.add("hidden");
+      startShift();
+    });
+
+    el("soundToggleBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      el("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    updateHeader();
   </script>
 </body>
 </html>
-```
